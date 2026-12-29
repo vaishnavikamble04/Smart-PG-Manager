@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Documents & Receipts - Smart PG Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <style>
+      .tenant-name {
+        font-weight: bold;
+        color: #1d4ed8;
+      }
+
+      .property-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+      }
+
+      .property-card h3 {
+        margin-top: 0;
+        color: #172554;
+      }
+
+      .property-card p {
+        margin: 8px 0;
+        color: #475569;
+      }
+
+      .property-card a,
+      .property-card button {
+        display: inline-block;
+        margin-right: 10px;
+        margin-top: 10px;
+      }
+
+      #documentMessage {
+        margin-top: 15px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Owner Panel</p>
+
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+
+        <a href="property.html">Properties</a>
+
+        <a href="rooms.html">Rooms & Beds</a>
+
+        <a href="tenants.html">Tenants</a>
+
+        <a href="payments.html">Payments</a>
+
+        <a href="expenses.html">Expenses</a>
+
+        <a href="complaints.html">Complaints & Maintenance</a>
+
+        <a href="visitors.html">Visitors</a>
+
+        <a href="notices.html">Notices & Food</a>
+
+        <a href="documents.html" class="active"> Documents & Receipts </a>
+
+        <a href="reports.html">Reports</a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <main class="main-content">
+      <!-- =========================
+           TOP BAR
+      ========================= -->
+
+      <header class="topbar">
+        <div>
+          <h1>Documents & Receipts</h1>
+
+          <p>Manage tenant documents and property papers</p>
+        </div>
+
+        <div class="owner-info">
+          <span id="ownerName">Owner</span>
+        </div>
+      </header>
+
+      <!-- =========================
+           UPLOAD DOCUMENT
+      ========================= -->
+
+      <section class="form-section">
+        <h2>Upload Document</h2>
+
+        <form id="documentForm" enctype="multipart/form-data">
+          <div class="form-grid">
+            <!-- PROPERTY -->
+
+            <div>
+              <label>Property</label>
+
+              <select id="propertyId" required>
+                <option value="">Loading properties...</option>
+              </select>
+            </div>
+
+            <!-- DOCUMENT FOR -->
+
+            <div>
+              <label>Document For</label>
+
+              <select id="documentFor" required>
+                <option value="">Select</option>
+
+                <option value="PROPERTY">Property</option>
+
+                <option value="TENANT">Tenant</option>
+              </select>
+            </div>
+
+            <!-- TENANT -->
+
+            <div id="tenantContainer" style="display: none">
+              <label>Tenant</label>
+
+              <select id="tenantId">
+                <option value="">Select Tenant</option>
+              </select>
+            </div>
+
+            <!-- DOCUMENT NAME -->
+
+            <div>
+              <label>Document Name</label>
+
+              <input
+                type="text"
+                id="documentName"
+                placeholder="Example: Aadhaar Card"
+                maxlength="100"
+                required
+              />
+            </div>
+
+            <!-- DOCUMENT TYPE -->
+
+            <div>
+              <label>Document Type</label>
+
+              <select id="documentType" required>
+                <option value="">Select Type</option>
+
+                <option value="Property Paper">Property Paper</option>
+
+                <option value="Identity Proof">Identity Proof</option>
+
+                <option value="Aadhaar Card">Aadhaar Card</option>
+
+                <option value="PAN Card">PAN Card</option>
+
+                <option value="Rent Agreement">Rent Agreement</option>
+
+                <option value="Police Verification">Police Verification</option>
+
+                <option value="Payment Receipt">Payment Receipt</option>
+
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <!-- DOCUMENT DATE -->
+
+            <div>
+              <label>Document Date</label>
+
+              <input type="date" id="documentDate" />
+            </div>
+
+            <!-- DESCRIPTION -->
+
+            <div>
+              <label>Description</label>
+
+              <input
+                type="text"
+                id="description"
+                placeholder="Enter description"
+                maxlength="500"
+              />
+            </div>
+
+            <!-- FILE -->
+
+            <div>
+              <label>Select Document</label>
+
+              <input
+                type="file"
+                id="documentFile"
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn" id="uploadBtn">
+            Upload Document
+          </button>
+
+          <p id="documentMessage"></p>
+        </form>
+      </section>
+
+      <!-- =========================
+           DOCUMENT LIST
+      ========================= -->
+
+      <section class="dashboard-section">
+        <h2>Documents</h2>
+
+        <div id="documentList">
+          <p>Select a property to view documents.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================
+         COMMON JS
+    ========================= -->
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      /* =====================================================
+         GET LOGGED-IN OWNER
+      ===================================================== */
+
+      const owner = JSON.parse(localStorage.getItem("owner"));
+
+      /* =====================================================
+         CHECK LOGIN
+      ===================================================== */
+
+      if (!owner || !owner.id) {
+        alert("Owner login information not found.");
+
+        window.location.href = "../login.html";
+      }
+
+      /* =====================================================
+         SHOW OWNER NAME
+      ===================================================== */
+
+      document.getElementById("ownerName").textContent =
+        owner.name || owner.email || "Owner";
+
+      /* =====================================================
+         GET ELEMENTS
+      ===================================================== */
+
+      const propertySelect = document.getElementById("propertyId");
+
+      const documentFor = document.getElementById("documentFor");
+
+      const tenantContainer = document.getElementById("tenantContainer");
+
+      const tenantSelect = document.getElementById("tenantId");
+
+      const documentForm = document.getElementById("documentForm");
+
+      const documentList = document.getElementById("documentList");
+
+      const documentMessage = document.getElementById("documentMessage");
+
+      const uploadBtn = document.getElementById("uploadBtn");
+
+      /* =====================================================
+         LOAD PROPERTIES
+      ===================================================== */
+
+      async function loadProperties() {
+        propertySelect.innerHTML =
+          '<option value="">Loading properties...</option>';
+
+        try {
+          const response = await fetch(
+            `${API_URL}/properties/owner/${owner.id}`,
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+
+            console.error("Property API error:", errorText);
+
+            throw new Error("Unable to load properties");
+          }
+
+          const properties = await response.json();
+
+          console.log("Properties received:", properties);
+
+          propertySelect.innerHTML = "";
+
+          if (!properties || properties.length === 0) {
+            propertySelect.innerHTML =
+              '<option value="">No properties available</option>';
+
+            documentList.innerHTML = "<p>Please add a property first.</p>";
+
+            return;
+          }
+
+          const defaultOption = document.createElement("option");
+
+          defaultOption.value = "";
+
+          defaultOption.textContent = "Select Property";
+
+          propertySelect.appendChild(defaultOption);
+
+          properties.forEach(function (property) {
+            const option = document.createElement("option");
+
+            option.value = property.id;
+
+            option.textContent =
+              property.propertyName ||
+              property.name ||
+              "Property " + property.id;
+
+            propertySelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Property loading error:", error);
+
+          propertySelect.innerHTML =
+            '<option value="">Unable to load properties</option>';
+        }
+      }
+
+      /* =====================================================
+         PROPERTY CHANGE
+      ===================================================== */
+
+      propertySelect.addEventListener("change", function () {
+        const propertyId = propertySelect.value;
+
+        tenantSelect.innerHTML = '<option value="">Select Tenant</option>';
+
+        if (!propertyId) {
+          tenantContainer.style.display = "none";
+
+          documentList.innerHTML =
+            "<p>Select a property to view documents.</p>";
+
+          return;
+        }
+
+        if (documentFor.value === "TENANT") {
+          loadTenants(propertyId);
+        }
+
+        loadDocuments(propertyId);
+      });
+
+      /* =====================================================
+         DOCUMENT FOR CHANGE
+      ===================================================== */
+
+      documentFor.addEventListener("change", function () {
+        const propertyId = propertySelect.value;
+
+        if (documentFor.value === "TENANT") {
+          tenantContainer.style.display = "block";
+
+          tenantSelect.required = true;
+
+          if (propertyId) {
+            loadTenants(propertyId);
+          }
+        } else {
+          tenantContainer.style.display = "none";
+
+          tenantSelect.required = false;
+
+          tenantSelect.value = "";
+        }
+      });
+
+      /* =====================================================
+         LOAD TENANTS
+         
+         IMPORTANT:
+         Uses:
+         GET /api/tenants/property/{propertyId}
+         
+         This matches:
+         TenantRepository.findByPropertyId()
+      ===================================================== */
+
+      async function loadTenants(propertyId) {
+        tenantSelect.innerHTML = '<option value="">Loading tenants...</option>';
+
+        try {
+          console.log("Loading tenants for property:", propertyId);
+
+          const response = await fetch(
+            `${API_URL}/tenants/property/${propertyId}`,
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+
+            console.error("Tenant API error:", response.status, errorText);
+
+            throw new Error("Unable to load tenants");
+          }
+
+          const tenants = await response.json();
+
+          console.log("Tenants received:", tenants);
+
+          tenantSelect.innerHTML = '<option value="">Select Tenant</option>';
+
+          if (!tenants || tenants.length === 0) {
+            tenantSelect.innerHTML =
+              '<option value="">No tenants available</option>';
+
+            return;
+          }
+
+          tenants.forEach(function (tenant) {
+            const option = document.createElement("option");
+
+            option.value = tenant.id;
+
+            option.textContent =
+              tenant.name || tenant.fullName || tenant.email || "Tenant";
+
+            tenantSelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Tenant loading error:", error);
+
+          tenantSelect.innerHTML =
+            '<option value="">Unable to load tenants</option>';
+        }
+      }
+
+      /* =====================================================
+         UPLOAD DOCUMENT
+      ===================================================== */
+
+      documentForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const propertyId = propertySelect.value;
+
+        /* CHECK PROPERTY */
+
+        if (!propertyId) {
+          documentMessage.textContent = "Please select a property.";
+
+          documentMessage.style.color = "red";
+
+          return;
+        }
+
+        /* CHECK DOCUMENT FOR */
+
+        if (!documentFor.value) {
+          documentMessage.textContent =
+            "Please select who this document belongs to.";
+
+          documentMessage.style.color = "red";
+
+          return;
+        }
+
+        /* CHECK TENANT */
+
+        if (documentFor.value === "TENANT" && !tenantSelect.value) {
+          documentMessage.textContent = "Please select a tenant.";
+
+          documentMessage.style.color = "red";
+
+          return;
+        }
+
+        /* GET FILE */
+
+        const fileInput = document.getElementById("documentFile");
+
+        const file = fileInput.files[0];
+
+        if (!file) {
+          documentMessage.textContent = "Please select a document.";
+
+          documentMessage.style.color = "red";
+
+          return;
+        }
+
+        /* GET FORM VALUES */
+
+        const documentName = document
+          .getElementById("documentName")
+          .value.trim();
+
+        const documentType = document.getElementById("documentType").value;
+
+        const description = document.getElementById("description").value.trim();
+
+        const documentDate = document.getElementById("documentDate").value;
+
+        if (!documentName) {
+          documentMessage.textContent = "Please enter document name.";
+
+          documentMessage.style.color = "red";
+
+          return;
+        }
+
+        if (!documentType) {
+          documentMessage.textContent = "Please select document type.";
+
+          documentMessage.style.color = "red";
+
+          return;
+        }
+
+        /* =================================================
+             CREATE FORMDATA
+          ================================================= */
+
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        formData.append("documentName", documentName);
+
+        formData.append("documentType", documentType);
+
+        formData.append("description", description);
+
+        if (documentDate) {
+          formData.append("documentDate", documentDate);
+        }
+
+        formData.append("ownerId", owner.id);
+
+        formData.append("propertyId", propertyId);
+
+        /* TENANT ID */
+
+        if (documentFor.value === "TENANT") {
+          formData.append("tenantId", tenantSelect.value);
+        }
+
+        /* =================================================
+             UPLOAD
+          ================================================= */
+
+        try {
+          documentMessage.textContent = "Uploading document...";
+
+          documentMessage.style.color = "black";
+
+          uploadBtn.disabled = true;
+
+          uploadBtn.textContent = "Uploading...";
+
+          const response = await fetch(`${API_URL}/documents/upload`, {
+            method: "POST",
+            body: formData,
+          });
+
+          const result = await response.text();
+
+          console.log("Upload response:", result);
+
+          if (response.ok) {
+            documentMessage.textContent = "Document uploaded successfully!";
+
+            documentMessage.style.color = "green";
+
+            documentForm.reset();
+
+            tenantContainer.style.display = "none";
+
+            tenantSelect.required = false;
+
+            tenantSelect.innerHTML = '<option value="">Select Tenant</option>';
+
+            await loadDocuments(propertyId);
+          } else {
+            documentMessage.textContent =
+              result || "Failed to upload document.";
+
+            documentMessage.style.color = "red";
+          }
+        } catch (error) {
+          console.error("Document upload error:", error);
+
+          documentMessage.textContent = "Cannot connect to server.";
+
+          documentMessage.style.color = "red";
+        } finally {
+          uploadBtn.disabled = false;
+
+          uploadBtn.textContent = "Upload Document";
+        }
+      });
+
+      /* =====================================================
+         LOAD DOCUMENTS
+      ===================================================== */
+
+      async function loadDocuments(propertyId) {
+        documentList.innerHTML = "<p>Loading documents...</p>";
+
+        try {
+          const response = await fetch(
+            `${API_URL}/documents/owner/${owner.id}/property/${propertyId}`,
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+
+            console.error("Document API error:", errorText);
+
+            throw new Error("Unable to load documents");
+          }
+
+          const documents = await response.json();
+
+          console.log("Documents received:", documents);
+
+          if (!documents || documents.length === 0) {
+            documentList.innerHTML = "<p>No documents uploaded yet.</p>";
+
+            return;
+          }
+
+          documentList.innerHTML = "";
+
+          /* =================================================
+             CREATE DOCUMENT CARDS
+          ================================================= */
+
+          documents.forEach(function (doc) {
+            const card = document.createElement("div");
+
+            card.className = "property-card";
+
+            /* =============================================
+                 FIND TENANT NAME
+              ============================================= */
+
+            let documentOwner = "Property";
+
+            if (doc.tenant) {
+              documentOwner = doc.tenant.name || doc.tenant.email || "Tenant";
+            } else if (doc.tenantName) {
+              documentOwner = doc.tenantName;
+            } else if (doc.tenantId) {
+              documentOwner = "Tenant ID: " + doc.tenantId;
+            }
+
+            /* =============================================
+                 CREATE TITLE
+              ============================================= */
+
+            const title = document.createElement("h3");
+
+            title.textContent = doc.documentName || "Document";
+
+            /* =============================================
+                 DOCUMENT FOR
+              ============================================= */
+
+            const ownerParagraph = document.createElement("p");
+
+            const ownerLabel = document.createElement("strong");
+
+            ownerLabel.textContent = "Document For: ";
+
+            ownerParagraph.appendChild(ownerLabel);
+
+            const ownerSpan = document.createElement("span");
+
+            ownerSpan.className = "tenant-name";
+
+            ownerSpan.textContent = documentOwner;
+
+            ownerParagraph.appendChild(ownerSpan);
+
+            /* =============================================
+                 TYPE
+              ============================================= */
+
+            const typeParagraph = document.createElement("p");
+
+            typeParagraph.innerHTML =
+              "<strong>Type:</strong> " + escapeHtml(doc.documentType || "-");
+
+            /* =============================================
+                 DESCRIPTION
+              ============================================= */
+
+            const descriptionParagraph = document.createElement("p");
+
+            descriptionParagraph.innerHTML =
+              "<strong>Description:</strong> " +
+              escapeHtml(doc.description || "-");
+
+            /* =============================================
+                 DOCUMENT DATE
+              ============================================= */
+
+            const documentDateParagraph = document.createElement("p");
+
+            documentDateParagraph.innerHTML =
+              "<strong>Document Date:</strong> " +
+              escapeHtml(doc.documentDate || "-");
+
+            /* =============================================
+                 UPLOAD DATE
+              ============================================= */
+
+            const uploadDateParagraph = document.createElement("p");
+
+            uploadDateParagraph.innerHTML =
+              "<strong>Upload Date:</strong> " +
+              escapeHtml(doc.uploadDate || "-");
+
+            /* =============================================
+                 DOWNLOAD BUTTON
+              ============================================= */
+
+            const downloadLink = document.createElement("a");
+
+            downloadLink.href = `${API_URL}/documents/${doc.id}/download`;
+
+            downloadLink.className = "primary-btn";
+
+            downloadLink.target = "_blank";
+
+            downloadLink.textContent = "Download";
+
+            /* =============================================
+                 DELETE BUTTON
+              ============================================= */
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.className = "primary-btn";
+
+            deleteButton.textContent = "Delete";
+
+            deleteButton.addEventListener("click", function () {
+              deleteDocument(doc.id);
+            });
+
+            /* =============================================
+                 APPEND
+              ============================================= */
+
+            card.appendChild(title);
+
+            card.appendChild(ownerParagraph);
+
+            card.appendChild(typeParagraph);
+
+            card.appendChild(descriptionParagraph);
+
+            card.appendChild(documentDateParagraph);
+
+            card.appendChild(uploadDateParagraph);
+
+            card.appendChild(document.createElement("br"));
+
+            card.appendChild(downloadLink);
+
+            card.appendChild(deleteButton);
+
+            documentList.appendChild(card);
+          });
+        } catch (error) {
+          console.error("Load documents error:", error);
+
+          documentList.innerHTML = "<p>Unable to load documents.</p>";
+        }
+      }
+
+      /* =====================================================
+         ESCAPE HTML
+      ===================================================== */
+
+      function escapeHtml(value) {
+        const div = document.createElement("div");
+
+        div.textContent = String(value);
+
+        return div.innerHTML;
+      }
+
+      /* =====================================================
+         DELETE DOCUMENT
+      ===================================================== */
+
+      async function deleteDocument(id) {
+        const confirmDelete = confirm(
+          "Are you sure you want to delete this document?",
+        );
+
+        if (!confirmDelete) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/documents/${id}`, {
+            method: "DELETE",
+          });
+
+          if (response.ok) {
+            alert("Document deleted successfully.");
+
+            const propertyId = propertySelect.value;
+
+            if (propertyId) {
+              loadDocuments(propertyId);
+            }
+          } else {
+            const errorText = await response.text();
+
+            console.error("Delete error:", errorText);
+
+            alert("Failed to delete document.");
+          }
+        } catch (error) {
+          console.error("Delete document error:", error);
+
+          alert("Cannot connect to server.");
+        }
+      }
+
+      /* =====================================================
+         LOGOUT
+      ===================================================== */
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("owner");
+
+          window.location.href = "../login.html";
+        });
+
+      /* =====================================================
+         INITIAL LOAD
+      ===================================================== */
+
+      loadProperties();
+    </script>
+  </body>
+</html>

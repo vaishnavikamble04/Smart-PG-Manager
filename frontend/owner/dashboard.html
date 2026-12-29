@@ -1,0 +1,2308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Smart PG Manager - Owner Dashboard</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+      }
+
+      /* ================================
+       SIDEBAR
+    ================================= */
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 240px;
+        height: 100vh;
+        background: linear-gradient(180deg, #0f172a, #1e293b);
+        color: white;
+        padding: 25px 15px;
+        z-index: 100;
+        overflow-y: auto;
+      }
+
+      .sidebar h2 {
+        text-align: center;
+        margin: 0;
+        font-size: 25px;
+      }
+
+      .sidebar-subtitle {
+        text-align: center;
+        color: #94a3b8;
+        margin: 7px 0 30px;
+      }
+
+      .sidebar nav a {
+        display: block;
+        text-decoration: none;
+        color: #cbd5e1;
+        padding: 13px 15px;
+        border-radius: 9px;
+        margin-bottom: 6px;
+        transition: 0.2s;
+      }
+
+      .sidebar nav a:hover,
+      .sidebar nav a.active {
+        background: #2563eb;
+        color: white;
+      }
+
+      .logout-btn {
+        width: 100%;
+        margin-top: 25px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #ef4444;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .logout-btn:hover {
+        background: #dc2626;
+      }
+
+      /* ================================
+       MAIN
+    ================================= */
+
+      .main-content {
+        margin-left: 240px;
+        padding: 30px;
+        min-height: 100vh;
+      }
+
+      /* ================================
+       TOPBAR
+    ================================= */
+
+      .topbar {
+        background: white;
+        padding: 24px 28px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 25px;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .topbar h1 {
+        margin: 0 0 6px;
+        color: #172554;
+        font-size: 30px;
+      }
+
+      .topbar p {
+        margin: 0;
+        color: #64748b;
+      }
+
+      .owner-info {
+        font-weight: bold;
+        color: #2563eb;
+        background: #eff6ff;
+        padding: 12px 18px;
+        border-radius: 12px;
+      }
+
+      /* ================================
+       WELCOME
+    ================================= */
+
+      .welcome-card {
+        background: linear-gradient(135deg, #2563eb, #0891b2);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(37, 99, 235, 0.18);
+      }
+
+      .welcome-card h2 {
+        margin: 0 0 8px;
+        font-size: 27px;
+      }
+
+      .welcome-card p {
+        margin: 0;
+        opacity: 0.9;
+      }
+
+      /* ================================
+       STATISTICS
+    ================================= */
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+      }
+
+      .stat-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #eff6ff;
+        font-size: 22px;
+        margin-bottom: 15px;
+      }
+
+      .stat-card h3 {
+        margin: 0;
+        color: #64748b;
+        font-size: 14px;
+        font-weight: normal;
+      }
+
+      .stat-number {
+        margin-top: 7px;
+        color: #172554;
+        font-size: 28px;
+        font-weight: bold;
+      }
+
+      .stat-small {
+        margin-top: 5px;
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      /* ================================
+       PROPERTY SUMMARY
+    ================================= */
+
+      .property-summary {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+        margin-bottom: 25px;
+      }
+
+      .section-card {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+      }
+
+      .section-card h2 {
+        margin: 0 0 20px;
+        color: #172554;
+        font-size: 20px;
+      }
+
+      .property-card {
+        background: #f8fafc;
+        padding: 18px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .property-card:last-child {
+        margin-bottom: 0;
+      }
+
+      .property-card h3 {
+        margin: 0 0 8px;
+        color: #172554;
+      }
+
+      .property-card p {
+        margin: 5px 0;
+        color: #64748b;
+        font-size: 14px;
+      }
+
+      /* ================================
+       VACANCY SECTION
+    ================================= */
+
+      .vacancy-section {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 25px;
+      }
+
+      .vacancy-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .vacancy-header h2 {
+        margin: 0;
+        color: #172554;
+        font-size: 20px;
+      }
+
+      .refresh-btn {
+        padding: 9px 15px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .refresh-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .vacancy-form {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 25px;
+      }
+
+      .vacancy-form h3 {
+        margin: 0 0 15px;
+        color: #172554;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-group.full {
+        grid-column: 1 / -1;
+      }
+
+      .form-group label {
+        font-size: 13px;
+        font-weight: bold;
+        color: #334155;
+        margin-bottom: 7px;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        outline: none;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        background: white;
+      }
+
+      .form-group textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .save-vacancy-btn {
+        padding: 11px 18px;
+        border: none;
+        border-radius: 8px;
+        background: #16a34a;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .save-vacancy-btn:hover {
+        background: #15803d;
+      }
+
+      .clear-form-btn {
+        padding: 11px 18px;
+        border: none;
+        border-radius: 8px;
+        background: #64748b;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .clear-form-btn:hover {
+        background: #475569;
+      }
+
+      .vacancy-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+      }
+
+      .vacancy-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 5px solid #f59e0b;
+        border-radius: 12px;
+        padding: 18px;
+      }
+
+      .vacancy-card h3 {
+        margin: 0 0 10px;
+        color: #172554;
+      }
+
+      .vacancy-detail {
+        margin: 7px 0;
+        color: #475569;
+        font-size: 14px;
+      }
+
+      .vacancy-detail strong {
+        color: #1e293b;
+      }
+
+      .leaving-date {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 7px 11px;
+        border-radius: 15px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .vacancy-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 15px;
+      }
+
+      .edit-vacancy-btn,
+      .clear-vacancy-btn {
+        border: none;
+        padding: 8px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .edit-vacancy-btn {
+        background: #2563eb;
+        color: white;
+      }
+
+      .edit-vacancy-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .clear-vacancy-btn {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .clear-vacancy-btn:hover {
+        background: #fecaca;
+      }
+
+      .empty-vacancy {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 30px;
+        color: #64748b;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px dashed #cbd5e1;
+      }
+
+      .vacancy-message {
+        margin-bottom: 15px;
+        padding: 11px 14px;
+        border-radius: 8px;
+        display: none;
+        font-size: 14px;
+      }
+
+      .vacancy-message.success {
+        display: block;
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .vacancy-message.error {
+        display: block;
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      /* ================================
+       DASHBOARD SECTIONS
+    ================================= */
+
+      .dashboard-sections {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 25px;
+      }
+
+      .dashboard-section {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+      }
+
+      .dashboard-section h2 {
+        margin: 0 0 20px;
+        color: #172554;
+        font-size: 20px;
+      }
+
+      .dashboard-item {
+        padding: 15px;
+        background: #f8fafc;
+        border-radius: 10px;
+        margin-bottom: 10px;
+      }
+
+      .dashboard-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .dashboard-item strong {
+        display: block;
+        color: #1e293b;
+        margin-bottom: 5px;
+      }
+
+      .dashboard-item span {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .dashboard-link {
+        display: inline-block;
+        margin-top: 15px;
+        text-decoration: none;
+        color: #2563eb;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .dashboard-link:hover {
+        text-decoration: underline;
+      }
+
+      /* ================================
+       QUICK ACTIONS
+    ================================= */
+
+      .quick-actions {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 25px;
+      }
+
+      .quick-actions h2 {
+        margin: 0 0 20px;
+        color: #172554;
+        font-size: 20px;
+      }
+
+      .action-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+      }
+
+      .action-card {
+        text-decoration: none;
+        color: #1e293b;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px;
+        text-align: center;
+        transition: 0.2s;
+      }
+
+      .action-card:hover {
+        transform: translateY(-3px);
+        border-color: #2563eb;
+        background: #eff6ff;
+      }
+
+      .action-icon {
+        font-size: 30px;
+        margin-bottom: 8px;
+      }
+
+      .action-card strong {
+        display: block;
+        color: #172554;
+        font-size: 14px;
+      }
+
+      .action-card span {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 5px;
+      }
+
+      /* ================================
+       RECENT ACTIVITY
+    ================================= */
+
+      .recent-activity {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+      }
+
+      .recent-activity h2 {
+        margin: 0 0 20px;
+        color: #172554;
+        font-size: 20px;
+      }
+
+      .activity-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px;
+        background: #f8fafc;
+        border-radius: 10px;
+        margin-bottom: 10px;
+      }
+
+      .activity-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .activity-left strong {
+        display: block;
+        color: #1e293b;
+        margin-bottom: 4px;
+      }
+
+      .activity-left span {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .activity-status {
+        font-size: 12px;
+        font-weight: bold;
+        padding: 6px 10px;
+        border-radius: 15px;
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .empty-message {
+        text-align: center;
+        padding: 30px;
+        color: #64748b;
+      }
+
+      /* ================================
+       RESPONSIVE
+    ================================= */
+
+      @media (max-width: 1100px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .action-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .vacancy-list {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .property-summary,
+        .dashboard-sections {
+          grid-template-columns: 1fr;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .form-group.full {
+          grid-column: auto;
+        }
+      }
+
+      @media (max-width: 800px) {
+        .sidebar {
+          position: relative;
+          width: 100%;
+          height: auto;
+        }
+
+        .main-content {
+          margin-left: 0;
+          padding: 15px;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .action-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .vacancy-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ==========================================
+       SIDEBAR
+  =========================================== -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Owner Panel</p>
+
+      <nav>
+        <a href="dashboard.html" class="active"> 📊 Dashboard </a>
+
+        <a href="property.html"> 🏠 Properties </a>
+
+        <a href="rooms.html"> 🛏️ Rooms & Beds </a>
+
+        <a href="tenants.html"> 👤 Tenants </a>
+
+        <a href="payments.html"> 💰 Payments </a>
+
+        <a href="expenses.html"> 💸 Expenses </a>
+
+        <a href="complaints.html"> 🛠️ Complaints & Maintenance </a>
+
+        <a href="visitors.html"> 👥 Visitors </a>
+
+        <a href="notices.html"> 📢 Notices & Food </a>
+
+        <a href="documents.html"> 📄 Documents & Receipts </a>
+
+        <a href="reports.html"> 📊 Reports </a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- ==========================================
+       MAIN CONTENT
+  =========================================== -->
+
+    <main class="main-content">
+      <!-- TOPBAR -->
+
+      <header class="topbar">
+        <div>
+          <h1>📊 Owner Dashboard</h1>
+
+          <p>
+            Manage your PG properties, tenants, rooms, payments and vacancies.
+          </p>
+        </div>
+
+        <div class="owner-info">
+          Welcome,
+          <span id="ownerName"> Owner </span>
+        </div>
+      </header>
+
+      <!-- ==========================================
+         WELCOME
+    =========================================== -->
+
+      <section class="welcome-card">
+        <h2>Welcome back, <span id="welcomeOwnerName">Owner</span> 👋</h2>
+
+        <p>Here is an overview of your PG management activities.</p>
+      </section>
+
+      <!-- ==========================================
+         STATISTICS
+    =========================================== -->
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-icon">🏠</div>
+
+          <h3>Properties</h3>
+
+          <div class="stat-number" id="totalProperties">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+
+          <h3>Tenants</h3>
+
+          <div class="stat-number" id="totalTenants">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">🛏️</div>
+
+          <h3>Rooms & Beds</h3>
+
+          <div class="stat-number" id="totalRooms">0</div>
+
+          <div class="stat-small">
+            Occupied:
+            <strong id="occupiedBeds">0</strong>
+            | Available:
+            <strong id="availableBeds">0</strong>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+
+          <h3>Payments</h3>
+
+          <div class="stat-number" id="totalPayments">0</div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+         PROPERTY SUMMARY
+    =========================================== -->
+
+      <section class="property-summary">
+        <div class="section-card">
+          <h2>🏠 My Properties</h2>
+
+          <div id="propertyList">
+            <div class="empty-message">Loading properties...</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2>🛏️ Room & Bed Summary</h2>
+
+          <div id="roomSummary">
+            <div class="empty-message">Loading room information...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+         RENT REMINDERS
+    =========================================== -->
+
+      <section class="dashboard-sections">
+        <div class="dashboard-section">
+          <h2>💰 Rent Reminders</h2>
+
+          <div id="rentReminderList">
+            <div class="dashboard-item">
+              <strong> Checking payment information... </strong>
+
+              <span> Please wait. </span>
+            </div>
+          </div>
+
+          <a href="payments.html" class="dashboard-link"> View Payments → </a>
+        </div>
+
+        <div class="dashboard-section">
+          <h2>⚠️ Overdue Rent</h2>
+
+          <div id="overdueList">
+            <div class="dashboard-item">
+              <strong> Checking overdue payments... </strong>
+
+              <span> Please wait. </span>
+            </div>
+          </div>
+
+          <a href="payments.html" class="dashboard-link"> Manage Payments → </a>
+        </div>
+      </section>
+
+      <!-- ==========================================
+         UPCOMING VACANCIES
+    =========================================== -->
+
+      <section class="vacancy-section">
+        <div class="vacancy-header">
+          <h2>📅 Upcoming Vacancies</h2>
+
+          <button class="refresh-btn" onclick="loadUpcomingVacancies()">
+            🔄 Refresh
+          </button>
+        </div>
+
+        <div id="vacancyMessage" class="vacancy-message"></div>
+
+        <!-- ADD / UPDATE VACANCY -->
+
+        <div class="vacancy-form">
+          <h3>➕ Add / Update Tenant Leaving Date</h3>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="vacancyTenant"> Select Tenant </label>
+
+              <select id="vacancyTenant">
+                <option value="">Select a tenant</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="leavingDate"> Leaving Date </label>
+
+              <input type="date" id="leavingDate" />
+            </div>
+
+            <div class="form-group">
+              <label for="vacancyProperty"> Property </label>
+
+              <input
+                type="text"
+                id="vacancyProperty"
+                placeholder="Property"
+                readonly
+              />
+            </div>
+
+            <div class="form-group full">
+              <label for="leavingReason"> Leaving Reason </label>
+
+              <textarea
+                id="leavingReason"
+                placeholder="Example: Job transfer, completed studies, shifting to another city..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="save-vacancy-btn" onclick="saveLeavingDate()">
+              💾 Save Leaving Date
+            </button>
+
+            <button class="clear-form-btn" onclick="clearVacancyForm()">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div id="vacancyList" class="vacancy-list">
+          <div class="empty-vacancy">Loading upcoming vacancies...</div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+         QUICK ACTIONS
+    =========================================== -->
+
+      <section class="quick-actions">
+        <h2>⚡ Quick Actions</h2>
+
+        <div class="action-grid">
+          <a href="property.html" class="action-card">
+            <div class="action-icon">🏠</div>
+
+            <strong> Manage Properties </strong>
+
+            <span> Add or manage PG properties </span>
+          </a>
+
+          <a href="rooms.html" class="action-card">
+            <div class="action-icon">🛏️</div>
+
+            <strong> Manage Rooms </strong>
+
+            <span> Manage rooms and beds </span>
+          </a>
+
+          <a href="tenants.html" class="action-card">
+            <div class="action-icon">👥</div>
+
+            <strong> Manage Tenants </strong>
+
+            <span> View and manage tenants </span>
+          </a>
+
+          <a href="payments.html" class="action-card">
+            <div class="action-icon">💰</div>
+
+            <strong> Payments </strong>
+
+            <span> Manage rent payments </span>
+          </a>
+
+          <a href="expenses.html" class="action-card">
+            <div class="action-icon">💸</div>
+
+            <strong> Expenses </strong>
+
+            <span> Manage PG expenses </span>
+          </a>
+
+          <a href="complaints.html" class="action-card">
+            <div class="action-icon">🛠️</div>
+
+            <strong> Complaints </strong>
+
+            <span> Maintenance and complaints </span>
+          </a>
+
+          <a href="notices.html" class="action-card">
+            <div class="action-icon">📢</div>
+
+            <strong> Notices & Food </strong>
+
+            <span> Notices and food schedule </span>
+          </a>
+
+          <a href="reports.html" class="action-card">
+            <div class="action-icon">📊</div>
+
+            <strong> Reports </strong>
+
+            <span> View PG analytics </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ==========================================
+         RECENT ACTIVITY
+    =========================================== -->
+
+      <section class="recent-activity">
+        <h2>🕒 Recent Activity</h2>
+
+        <div id="recentActivity">
+          <div class="activity-item">
+            <div class="activity-left">
+              <strong> Loading activity... </strong>
+
+              <span> Please wait. </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+       APP.JS
+  =========================================== -->
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      /* =====================================================
+       OWNER LOGIN
+    ===================================================== */
+
+      const owner = getOwner();
+
+      if (!owner || !owner.id) {
+        alert("Owner login information not found. Please login again.");
+
+        window.location.href = "../login.html";
+      }
+
+      /* =====================================================
+       OWNER NAME
+    ===================================================== */
+
+      document.getElementById("ownerName").textContent =
+        owner.name || owner.email || "Owner";
+
+      document.getElementById("welcomeOwnerName").textContent =
+        owner.name || owner.email || "Owner";
+
+      /* =====================================================
+       VARIABLES
+    ===================================================== */
+
+      let ownerProperties = [];
+
+      let ownerTenants = [];
+
+      let ownerPayments = [];
+
+      let allRooms = [];
+
+      /* =====================================================
+       LOGOUT
+    ===================================================== */
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("owner");
+
+          window.location.href = "../login.html";
+        });
+
+      /* =====================================================
+       PAGE LOAD
+    ===================================================== */
+
+      loadDashboard();
+
+      loadRentReminders();
+
+      loadOwnerTenants();
+
+      loadUpcomingVacancies();
+
+      /* =====================================================
+       LOAD DASHBOARD
+    ===================================================== */
+
+      async function loadDashboard() {
+        try {
+          /* -----------------------------------------------
+           LOAD PROPERTIES
+        ------------------------------------------------ */
+
+          const propertyResponse = await fetch(
+            `${API_URL}/properties/owner/${owner.id}`,
+          );
+
+          if (!propertyResponse.ok) {
+            throw new Error("Unable to load properties.");
+          }
+
+          ownerProperties = await propertyResponse.json();
+
+          if (!Array.isArray(ownerProperties)) {
+            ownerProperties = [];
+          }
+
+          document.getElementById("totalProperties").textContent =
+            ownerProperties.length;
+
+          /* -----------------------------------------------
+           LOAD TENANTS
+        ------------------------------------------------ */
+
+          const tenantResponse = await fetch(`${API_URL}/tenants`);
+
+          if (tenantResponse.ok) {
+            const allTenants = await tenantResponse.json();
+
+            ownerTenants = Array.isArray(allTenants)
+              ? allTenants.filter(tenantsBelongToOwner)
+              : [];
+          } else {
+            ownerTenants = [];
+          }
+
+          document.getElementById("totalTenants").textContent =
+            ownerTenants.filter(function (tenant) {
+              return (
+                tenant.joinRequestStatus === "APPROVED" ||
+                tenant.joinRequestStatus === "NONE"
+              );
+            }).length;
+
+          /* -----------------------------------------------
+           LOAD PAYMENTS
+        ------------------------------------------------ */
+
+          const paymentResponse = await fetch(`${API_URL}/payments`);
+
+          if (paymentResponse.ok) {
+            const allPayments = await paymentResponse.json();
+
+            ownerPayments = Array.isArray(allPayments)
+              ? allPayments.filter(paymentBelongsToOwner)
+              : [];
+          } else {
+            ownerPayments = [];
+          }
+
+          document.getElementById("totalPayments").textContent =
+            ownerPayments.length;
+
+          /* -----------------------------------------------
+           LOAD ROOMS
+        ------------------------------------------------ */
+
+          allRooms = [];
+
+          let totalRooms = 0;
+
+          let totalBeds = 0;
+
+          let availableBeds = 0;
+
+          for (const property of ownerProperties) {
+            try {
+              const response = await fetch(
+                `${API_URL}/rooms/property/${property.id}`,
+              );
+
+              if (!response.ok) {
+                continue;
+              }
+
+              const rooms = await response.json();
+
+              if (!Array.isArray(rooms)) {
+                continue;
+              }
+
+              rooms.forEach(function (room) {
+                room.propertyName =
+                  property.propertyName || property.name || "Property";
+
+                room.propertyId = property.id;
+
+                allRooms.push(room);
+
+                totalRooms++;
+
+                totalBeds += Number(room.totalBeds || 0);
+
+                availableBeds += Number(room.availableBeds || 0);
+              });
+            } catch (error) {
+              console.error("Room loading error:", error);
+            }
+          }
+
+          const occupiedBeds = Math.max(0, totalBeds - availableBeds);
+
+          document.getElementById("totalRooms").textContent = totalRooms;
+
+          document.getElementById("occupiedBeds").textContent = occupiedBeds;
+
+          document.getElementById("availableBeds").textContent = availableBeds;
+
+          /* =================================================
+           IMPORTANT FIX
+           Properties are displayed AFTER rooms are loaded.
+        ================================================= */
+
+          displayProperties();
+
+          displayRoomSummary();
+
+          displayRecentActivity();
+        } catch (error) {
+          console.error("Dashboard error:", error);
+
+          document.getElementById("propertyList").innerHTML = `
+
+          <div class="empty-message">
+
+            ❌ Unable to load dashboard data.
+
+          </div>
+
+        `;
+        }
+      }
+
+      /* =====================================================
+       CHECK TENANT BELONGS TO OWNER
+    ===================================================== */
+
+      function tenantsBelongToOwner(tenant) {
+        if (!tenant || !tenant.property) {
+          return false;
+        }
+
+        const property = tenant.property;
+
+        if (property.owner && property.owner.id) {
+          return Number(property.owner.id) === Number(owner.id);
+        }
+
+        return ownerProperties.some(function (propertyItem) {
+          return Number(propertyItem.id) === Number(property.id);
+        });
+      }
+
+      /* =====================================================
+       PAYMENT BELONGS TO OWNER
+    ===================================================== */
+
+      function paymentBelongsToOwner(payment) {
+        if (!payment || !payment.tenant) {
+          return false;
+        }
+
+        return tenantsBelongToOwner(payment.tenant);
+      }
+
+      /* =====================================================
+       DISPLAY PROPERTIES
+    ===================================================== */
+
+      function displayProperties() {
+        const container = document.getElementById("propertyList");
+
+        if (!ownerProperties.length) {
+          container.innerHTML = `
+
+          <div class="empty-message">
+
+            🏠
+
+            <br><br>
+
+            No properties added yet.
+
+          </div>
+
+        `;
+
+          return;
+        }
+
+        container.innerHTML = "";
+
+        ownerProperties.forEach(function (property) {
+          /* ============================================
+             NOW allRooms already contains room data
+          ============================================ */
+
+          const propertyRooms = allRooms.filter(function (room) {
+            return Number(room.propertyId) === Number(property.id);
+          });
+
+          let totalBeds = 0;
+
+          let availableBeds = 0;
+
+          propertyRooms.forEach(function (room) {
+            totalBeds += Number(room.totalBeds || 0);
+
+            availableBeds += Number(room.availableBeds || 0);
+          });
+
+          const occupiedBeds = Math.max(0, totalBeds - availableBeds);
+
+          const card = document.createElement("div");
+
+          card.className = "property-card";
+
+          card.innerHTML = `
+
+            <h3>
+
+              🏠
+
+              ${escapeHTML(
+                property.propertyName || property.name || "Property",
+              )}
+
+            </h3>
+
+            <p>
+
+              📍
+
+              ${escapeHTML(
+                property.address || property.city || "Address not available",
+              )}
+
+            </p>
+
+            <p>
+
+              🛏️
+
+              Total Beds:
+
+              <strong>
+                ${totalBeds}
+              </strong>
+
+            </p>
+
+            <p>
+
+              🟢
+
+              Available:
+
+              <strong>
+                ${availableBeds}
+              </strong>
+
+            </p>
+
+            <p>
+
+              🔴
+
+              Occupied:
+
+              <strong>
+                ${occupiedBeds}
+              </strong>
+
+            </p>
+
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      /* =====================================================
+       DISPLAY ROOM SUMMARY
+    ===================================================== */
+
+      function displayRoomSummary() {
+        const container = document.getElementById("roomSummary");
+
+        if (!allRooms.length) {
+          container.innerHTML = `
+
+          <div class="empty-message">
+
+            🛏️
+
+            <br><br>
+
+            No rooms added yet.
+
+          </div>
+
+        `;
+
+          return;
+        }
+
+        container.innerHTML = "";
+
+        allRooms.forEach(function (room) {
+          const total = Number(room.totalBeds || 0);
+
+          const available = Number(room.availableBeds || 0);
+
+          const occupied = Math.max(0, total - available);
+
+          const card = document.createElement("div");
+
+          card.className = "property-card";
+
+          card.innerHTML = `
+
+            <h3>
+
+              🛏️ Room
+
+              ${escapeHTML(room.roomNumber || "-")}
+
+            </h3>
+
+            <p>
+
+              🏠
+
+              ${escapeHTML(room.propertyName || "Property")}
+
+            </p>
+
+            <p>
+
+              Total Beds:
+
+              <strong>
+                ${total}
+              </strong>
+
+            </p>
+
+            <p>
+
+              🟢 Available:
+
+              <strong>
+                ${available}
+              </strong>
+
+            </p>
+
+            <p>
+
+              🔴 Occupied:
+
+              <strong>
+                ${occupied}
+              </strong>
+
+            </p>
+
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      /* =====================================================
+       LOAD OWNER TENANTS
+    ===================================================== */
+
+      async function loadOwnerTenants() {
+        try {
+          const response = await fetch(`${API_URL}/tenants`);
+
+          if (!response.ok) {
+            throw new Error("Unable to load tenants.");
+          }
+
+          const allTenants = await response.json();
+
+          ownerTenants = Array.isArray(allTenants)
+            ? allTenants.filter(tenantsBelongToOwner)
+            : [];
+
+          populateTenantDropdown();
+        } catch (error) {
+          console.error("Tenant loading error:", error);
+        }
+      }
+
+      /* =====================================================
+       POPULATE TENANT DROPDOWN
+    ===================================================== */
+
+      function populateTenantDropdown() {
+        const select = document.getElementById("vacancyTenant");
+
+        select.innerHTML = `
+
+        <option value="">
+
+          Select a tenant
+
+        </option>
+
+      `;
+
+        const activeTenants = ownerTenants.filter(function (tenant) {
+          return (
+            tenant.joinRequestStatus !== "LEFT" &&
+            tenant.room &&
+            tenant.property
+          );
+        });
+
+        activeTenants.forEach(function (tenant) {
+          const option = document.createElement("option");
+
+          option.value = tenant.id;
+
+          option.textContent = `${tenant.name || tenant.email || "Tenant"} - ${
+            tenant.property?.propertyName || tenant.property?.name || "Property"
+          } - Room ${tenant.room?.roomNumber || "-"}`;
+
+          select.appendChild(option);
+        });
+      }
+
+      /* =====================================================
+       TENANT SELECT CHANGE
+    ===================================================== */
+
+      document
+        .getElementById("vacancyTenant")
+        .addEventListener("change", function () {
+          const tenantId = this.value;
+
+          const tenant = ownerTenants.find(function (item) {
+            return Number(item.id) === Number(tenantId);
+          });
+
+          if (!tenant) {
+            document.getElementById("vacancyProperty").value = "";
+
+            document.getElementById("leavingDate").value = "";
+
+            document.getElementById("leavingReason").value = "";
+
+            return;
+          }
+
+          document.getElementById("vacancyProperty").value =
+            tenant.property?.propertyName ||
+            tenant.property?.name ||
+            tenant.property?.city ||
+            "Property";
+
+          if (tenant.leavingDate) {
+            document.getElementById("leavingDate").value = tenant.leavingDate;
+          } else {
+            document.getElementById("leavingDate").value = "";
+          }
+
+          document.getElementById("leavingReason").value =
+            tenant.leavingReason || "";
+        });
+
+      /* =====================================================
+       SAVE LEAVING DATE
+    ===================================================== */
+
+      async function saveLeavingDate() {
+        const tenantId = document.getElementById("vacancyTenant").value;
+
+        const leavingDate = document.getElementById("leavingDate").value;
+
+        const leavingReason = document
+          .getElementById("leavingReason")
+          .value.trim();
+
+        if (!tenantId) {
+          showVacancyMessage("Please select a tenant.", "error");
+
+          return;
+        }
+
+        if (!leavingDate) {
+          showVacancyMessage("Please select a leaving date.", "error");
+
+          return;
+        }
+
+        /* -----------------------------------------------
+         DATE VALIDATION
+      ------------------------------------------------ */
+
+        const selectedDate = new Date(leavingDate + "T00:00:00");
+
+        const today = new Date();
+
+        today.setHours(0, 0, 0, 0);
+
+        if (selectedDate < today) {
+          showVacancyMessage("Leaving date cannot be in the past.", "error");
+
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_URL}/tenants/${tenantId}/leaving`,
+            {
+              method: "PUT",
+
+              headers: {
+                "Content-Type": "application/json",
+              },
+
+              body: JSON.stringify({
+                leavingDate: leavingDate,
+
+                leavingReason: leavingReason,
+              }),
+            },
+          );
+
+          const responseText = await response.text();
+
+          if (!response.ok) {
+            throw new Error(responseText || "Unable to save leaving date.");
+          }
+
+          showVacancyMessage("Leaving date saved successfully.", "success");
+
+          await loadOwnerTenants();
+
+          await loadUpcomingVacancies();
+
+          await loadDashboard();
+        } catch (error) {
+          console.error("Save leaving date error:", error);
+
+          showVacancyMessage(
+            error.message || "Unable to save leaving date.",
+            "error",
+          );
+        }
+      }
+
+      /* =====================================================
+       LOAD UPCOMING VACANCIES
+    ===================================================== */
+
+      async function loadUpcomingVacancies() {
+        const container = document.getElementById("vacancyList");
+
+        container.innerHTML = `
+
+        <div class="empty-vacancy">
+
+          ⏳ Loading upcoming vacancies...
+
+        </div>
+
+      `;
+
+        try {
+          const response = await fetch(
+            `${API_URL}/tenants/upcoming-vacancies/owner/${owner.id}`,
+          );
+
+          if (!response.ok) {
+            throw new Error(
+              (await response.text()) || "Unable to load vacancies.",
+            );
+          }
+
+          const vacancies = await response.json();
+
+          if (!Array.isArray(vacancies) || vacancies.length === 0) {
+            container.innerHTML = `
+
+            <div class="empty-vacancy">
+
+              📅
+
+              <br><br>
+
+              <strong>
+                No upcoming vacancies
+              </strong>
+
+              <br>
+
+              Add a leaving date when a tenant plans to leave.
+
+            </div>
+
+          `;
+
+            return;
+          }
+
+          container.innerHTML = "";
+
+          vacancies.forEach(function (tenant) {
+            const card = document.createElement("div");
+
+            card.className = "vacancy-card";
+
+            const propertyName =
+              tenant.property?.propertyName ||
+              tenant.property?.name ||
+              tenant.property?.city ||
+              "Property";
+
+            const roomNumber = tenant.room?.roomNumber || "Room not assigned";
+
+            const leavingDate = formatDate(tenant.leavingDate);
+
+            card.innerHTML = `
+
+              <h3>
+
+                👤
+
+                ${escapeHTML(tenant.name || tenant.email || "Tenant")}
+
+              </h3>
+
+              <div class="vacancy-detail">
+
+                🏠
+
+                <strong>Property:</strong>
+
+                ${escapeHTML(propertyName)}
+
+              </div>
+
+              <div class="vacancy-detail">
+
+                🛏️
+
+                <strong>Room:</strong>
+
+                ${escapeHTML(roomNumber)}
+
+              </div>
+
+              <div class="vacancy-detail">
+
+                📅
+
+                <strong>Leaving:</strong>
+
+                <span class="leaving-date">
+
+                  ${escapeHTML(leavingDate)}
+
+                </span>
+
+              </div>
+
+              ${
+                tenant.leavingReason
+                  ? `
+
+                    <div class="vacancy-detail">
+
+                      📝
+
+                      <strong>Reason:</strong>
+
+                      ${escapeHTML(tenant.leavingReason)}
+
+                    </div>
+
+                  `
+                  : ""
+              }
+
+              <div class="vacancy-actions">
+
+                <button
+                  class="edit-vacancy-btn"
+                  onclick="editVacancy(${tenant.id})"
+                >
+
+                  ✏️ Edit
+
+                </button>
+
+                <button
+                  class="clear-vacancy-btn"
+                  onclick="clearLeavingDate(${tenant.id})"
+                >
+
+                  ✕ Clear
+
+                </button>
+
+              </div>
+
+            `;
+
+            container.appendChild(card);
+          });
+        } catch (error) {
+          console.error("Upcoming vacancy error:", error);
+
+          container.innerHTML = `
+
+          <div class="empty-vacancy">
+
+            ❌ Unable to load upcoming vacancies.
+
+            <br><br>
+
+            ${escapeHTML(error.message)}
+
+          </div>
+
+        `;
+        }
+      }
+
+      /* =====================================================
+       EDIT VACANCY
+    ===================================================== */
+
+      function editVacancy(tenantId) {
+        const tenant = ownerTenants.find(function (item) {
+          return Number(item.id) === Number(tenantId);
+        });
+
+        if (!tenant) {
+          alert("Tenant information not found.");
+
+          return;
+        }
+
+        document.getElementById("vacancyTenant").value = tenant.id;
+
+        document.getElementById("vacancyProperty").value =
+          tenant.property?.propertyName ||
+          tenant.property?.name ||
+          tenant.property?.city ||
+          "Property";
+
+        document.getElementById("leavingDate").value = tenant.leavingDate || "";
+
+        document.getElementById("leavingReason").value =
+          tenant.leavingReason || "";
+
+        document.getElementById("leavingDate").scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }
+
+      /* =====================================================
+       CLEAR LEAVING DATE FROM TENANT
+    ===================================================== */
+
+      async function clearLeavingDate(tenantId) {
+        const tenant = ownerTenants.find(function (item) {
+          return Number(item.id) === Number(tenantId);
+        });
+
+        const tenantName = tenant?.name || "this tenant";
+
+        const confirmed = confirm(
+          `Are you sure you want to remove the leaving date for ${tenantName}?`,
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_URL}/tenants/${tenantId}/leaving`,
+            {
+              method: "DELETE",
+            },
+          );
+
+          const responseText = await response.text();
+
+          if (!response.ok) {
+            throw new Error(responseText || "Unable to clear leaving date.");
+          }
+
+          showVacancyMessage("Leaving date cleared successfully.", "success");
+
+          await loadOwnerTenants();
+
+          await loadUpcomingVacancies();
+
+          await loadDashboard();
+        } catch (error) {
+          console.error("Clear leaving date error:", error);
+
+          showVacancyMessage(
+            error.message || "Unable to clear leaving date.",
+            "error",
+          );
+        }
+      }
+
+      /* =====================================================
+       CLEAR FORM
+    ===================================================== */
+
+      function clearVacancyForm() {
+        document.getElementById("vacancyTenant").value = "";
+
+        document.getElementById("leavingDate").value = "";
+
+        document.getElementById("vacancyProperty").value = "";
+
+        document.getElementById("leavingReason").value = "";
+      }
+
+      /* =====================================================
+       VACANCY MESSAGE
+    ===================================================== */
+
+      function showVacancyMessage(message, type) {
+        const element = document.getElementById("vacancyMessage");
+
+        element.textContent = message;
+
+        element.className = `vacancy-message ${type}`;
+
+        setTimeout(function () {
+          element.className = "vacancy-message";
+
+          element.textContent = "";
+        }, 4000);
+      }
+
+      /* =====================================================
+       RENT REMINDERS
+    ===================================================== */
+
+      async function loadRentReminders() {
+        try {
+          const response = await fetch(`${API_URL}/payments/rent-reminders`);
+
+          const reminderContainer = document.getElementById("rentReminderList");
+
+          if (!response.ok) {
+            reminderContainer.innerHTML = `
+
+            <div class="dashboard-item">
+
+              <strong>
+                No rent reminders available.
+              </strong>
+
+              <span>
+                Check the Payments page.
+              </span>
+
+            </div>
+
+          `;
+          } else {
+            const reminders = await response.json();
+
+            const ownerReminders = Array.isArray(reminders)
+              ? reminders.filter(paymentBelongsToOwner)
+              : [];
+
+            if (ownerReminders.length === 0) {
+              reminderContainer.innerHTML = `
+
+              <div class="dashboard-item">
+
+                <strong>
+                  ✅ No immediate reminders.
+                </strong>
+
+                <span>
+                  All payments are currently under control.
+                </span>
+
+              </div>
+
+            `;
+            } else {
+              reminderContainer.innerHTML = ownerReminders
+                .slice(0, 5)
+                .map(function (payment) {
+                  return `
+
+                      <div class="dashboard-item">
+
+                        <strong>
+
+                          👤
+
+                          ${escapeHTML(payment.tenant?.name || "Tenant")}
+
+                        </strong>
+
+                        <span>
+
+                          Payment due:
+
+                          ${formatDate(payment.nextPaymentDate)}
+
+                        </span>
+
+                      </div>
+
+                    `;
+                })
+                .join("");
+            }
+          }
+
+          /* -----------------------------------------------
+           OVERDUE
+        ------------------------------------------------ */
+
+          const overdueResponse = await fetch(
+            `${API_URL}/payments/rent-overdue`,
+          );
+
+          const overdueContainer = document.getElementById("overdueList");
+
+          if (!overdueResponse.ok) {
+            overdueContainer.innerHTML = `
+
+            <div class="dashboard-item">
+
+              <strong>
+                Unable to load overdue payments.
+              </strong>
+
+              <span>
+                Please check the Payments page.
+              </span>
+
+            </div>
+
+          `;
+
+            return;
+          }
+
+          const overdue = await overdueResponse.json();
+
+          const ownerOverdue = Array.isArray(overdue)
+            ? overdue.filter(paymentBelongsToOwner)
+            : [];
+
+          if (ownerOverdue.length === 0) {
+            overdueContainer.innerHTML = `
+
+            <div class="dashboard-item">
+
+              <strong>
+                ✅ No overdue rent.
+              </strong>
+
+              <span>
+                All tenants are up to date.
+              </span>
+
+            </div>
+
+          `;
+          } else {
+            overdueContainer.innerHTML = ownerOverdue
+              .slice(0, 5)
+              .map(function (payment) {
+                return `
+
+                    <div class="dashboard-item">
+
+                      <strong>
+
+                        ⚠️
+
+                        ${escapeHTML(payment.tenant?.name || "Tenant")}
+
+                      </strong>
+
+                      <span>
+
+                        Overdue since:
+
+                        ${formatDate(payment.nextPaymentDate)}
+
+                      </span>
+
+                    </div>
+
+                  `;
+              })
+              .join("");
+          }
+        } catch (error) {
+          console.error("Rent reminder error:", error);
+        }
+      }
+
+      /* =====================================================
+       RECENT ACTIVITY
+    ===================================================== */
+
+      function displayRecentActivity() {
+        const container = document.getElementById("recentActivity");
+
+        const activities = [];
+
+        /* -----------------------------------------------
+         TENANTS
+      ------------------------------------------------ */
+
+        ownerTenants.slice(0, 3).forEach(function (tenant) {
+          activities.push({
+            title: `Tenant: ${tenant.name || tenant.email || "Tenant"}`,
+
+            detail: `Status: ${tenant.joinRequestStatus || "APPROVED"}`,
+
+            status: tenant.joinRequestStatus === "LEFT" ? "LEFT" : "ACTIVE",
+          });
+        });
+
+        /* -----------------------------------------------
+         PAYMENTS
+      ------------------------------------------------ */
+
+        ownerPayments
+          .slice(-3)
+          .reverse()
+          .forEach(function (payment) {
+            activities.push({
+              title: `Payment from ${payment.tenant?.name || "Tenant"}`,
+
+              detail: payment.amount
+                ? `₹${payment.amount}`
+                : "Payment recorded",
+
+              status: payment.status || "RECORDED",
+            });
+          });
+
+        if (!activities.length) {
+          container.innerHTML = `
+
+          <div class="empty-message">
+
+            🕒 No recent activity.
+
+          </div>
+
+        `;
+
+          return;
+        }
+
+        container.innerHTML = activities
+          .slice(0, 6)
+          .map(function (activity) {
+            return `
+
+                <div class="activity-item">
+
+                  <div class="activity-left">
+
+                    <strong>
+
+                      ${escapeHTML(activity.title)}
+
+                    </strong>
+
+                    <span>
+
+                      ${escapeHTML(activity.detail)}
+
+                    </span>
+
+                  </div>
+
+                  <div class="activity-status">
+
+                    ${escapeHTML(activity.status)}
+
+                  </div>
+
+                </div>
+
+              `;
+          })
+          .join("");
+      }
+
+      /* =====================================================
+       FORMAT DATE
+    ===================================================== */
+
+      function formatDate(dateValue) {
+        if (!dateValue) {
+          return "-";
+        }
+
+        const date = new Date(
+          dateValue + (String(dateValue).includes("T") ? "" : "T00:00:00"),
+        );
+
+        if (isNaN(date.getTime())) {
+          return String(dateValue);
+        }
+
+        return date.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        });
+      }
+
+      /* =====================================================
+       ESCAPE HTML
+    ===================================================== */
+
+      function escapeHTML(value) {
+        if (value === null || value === undefined) {
+          return "";
+        }
+
+        return String(value)
+          .replace(/&/g, "&amp;")
+
+          .replace(/</g, "&lt;")
+
+          .replace(/>/g, "&gt;")
+
+          .replace(/"/g, "&quot;")
+
+          .replace(/'/g, "&#039;");
+      }
+    </script>
+  </body>
+</html>

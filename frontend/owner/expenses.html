@@ -1,0 +1,1695 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Expenses - Smart PG Manager</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 100vh;
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      color: white;
+      padding: 25px 15px;
+      z-index: 100;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .sidebar-subtitle {
+      text-align: center;
+      color: #94a3b8;
+      margin: 7px 0 30px;
+    }
+
+    .sidebar nav a {
+      display: block;
+      text-decoration: none;
+      color: #cbd5e1;
+      padding: 13px 15px;
+      border-radius: 9px;
+      margin-bottom: 6px;
+      transition: 0.2s;
+    }
+
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    .logout-btn {
+      width: 100%;
+      margin-top: 25px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #ef4444;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626;
+    }
+
+    .main-content {
+      margin-left: 240px;
+      padding: 30px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: white;
+      padding: 24px 28px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+      margin-bottom: 25px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h1 {
+      margin: 0 0 6px;
+      color: #172554;
+      font-size: 30px;
+    }
+
+    .topbar p {
+      margin: 0;
+      color: #64748b;
+    }
+
+    .owner-info {
+      font-weight: bold;
+      color: #2563eb;
+      background: #eff6ff;
+      padding: 12px 18px;
+      border-radius: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 22px;
+      border-radius: 16px;
+      box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .stat-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: bold;
+      color: #172554;
+      margin-top: 6px;
+    }
+
+    .section {
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+      margin-bottom: 30px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      color: #172554;
+    }
+
+    .section-header p {
+      color: #64748b;
+      margin: 5px 0 0;
+    }
+
+    .property-select-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 20px;
+      border-radius: 14px;
+    }
+
+    .property-select-box label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+
+    .property-select-box select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .property-select-box select:focus {
+      border-color: #2563eb;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .form-grid label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: bold;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .form-grid input,
+    .form-grid select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-grid input:focus,
+    .form-grid select:focus {
+      border-color: #2563eb;
+    }
+
+    .primary-btn {
+      margin-top: 20px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .primary-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .delete-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #dc2626;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      background: #b91c1c;
+    }
+
+    #expenseMessage {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .expense-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .expense-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px;
+      transition: 0.2s;
+    }
+
+    .expense-card:hover {
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .expense-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .expense-card h3 {
+      margin: 0;
+      color: #172554;
+      font-size: 18px;
+    }
+
+    .category-badge {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 6px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .expense-amount {
+      font-size: 25px;
+      font-weight: bold;
+      color: #dc2626;
+      margin-bottom: 15px;
+    }
+
+    .expense-detail {
+      margin: 8px 0;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    .expense-detail strong {
+      color: #1e293b;
+    }
+
+    .expense-description {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .expense-actions {
+      margin-top: 18px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 15px;
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 40px 20px;
+      color: #64748b;
+    }
+
+    .empty-message .icon {
+      font-size: 45px;
+      margin-bottom: 10px;
+    }
+
+    .empty-message h3 {
+      color: #334155;
+      margin: 5px 0;
+    }
+
+    .connection-message {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 18px;
+      border-radius: 10px;
+      margin-top: 15px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1000px) {
+      .expense-list {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 15px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .expense-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+
+  <aside class="sidebar">
+
+    <h2>Smart PG</h2>
+
+    <p class="sidebar-subtitle">Owner Panel</p>
+
+    <nav>
+
+      <a href="dashboard.html">📊 Dashboard</a>
+
+      <a href="property.html">🏠 Properties</a>
+
+      <a href="rooms.html">🛏️ Rooms & Beds</a>
+
+      <a href="tenants.html">👤 Tenants</a>
+
+      <a href="payments.html">💰 Payments</a>
+
+      <a href="expenses.html" class="active">💸 Expenses</a>
+
+      <a href="complaints.html">🛠️ Complaints & Maintenance</a>
+
+      <a href="visitors.html">👥 Visitors</a>
+
+      <a href="notices.html">📢 Notices & Food</a>
+
+      <a href="documents.html">📄 Documents & Receipts</a>
+
+      <a href="reports.html">📊 Reports</a>
+
+    </nav>
+
+    <button id="logoutBtn" class="logout-btn">
+      Logout
+    </button>
+
+  </aside>
+
+
+  <!-- MAIN CONTENT -->
+
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+      <div>
+
+        <h1>💸 Expense Management</h1>
+
+        <p>
+          Track and manage expenses for your PG properties.
+        </p>
+
+      </div>
+
+      <div class="owner-info">
+
+        Welcome,
+        <span id="ownerName">Owner</span>
+
+      </div>
+
+    </header>
+
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          💰
+        </div>
+
+        <h3>
+          Total Expenses
+        </h3>
+
+        <div class="stat-number">
+          ₹<span id="totalExpenses">0</span>
+        </div>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          🧾
+        </div>
+
+        <h3>
+          Expense Records
+        </h3>
+
+        <div class="stat-number"
+             id="expenseCount">
+          0
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- PROPERTY SELECTION -->
+
+    <section class="section">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+            🏠 Select Property
+          </h2>
+
+          <p>
+            Select the PG property for which you want to manage expenses.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="property-select-box">
+
+        <label for="propertySelect">
+          PG Property
+        </label>
+
+        <select id="propertySelect">
+
+          <option value="">
+            Loading properties...
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div id="connectionMessage"></div>
+
+    </section>
+
+
+    <!-- ADD EXPENSE -->
+
+    <section class="section">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+            ➕ Add Expense
+          </h2>
+
+          <p>
+            Add a new expense for the selected property.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <form id="expenseForm">
+
+        <div class="form-grid">
+
+          <div>
+
+            <label for="title">
+              Expense Title
+            </label>
+
+            <input
+              type="text"
+              id="title"
+              placeholder="Example: Electricity Bill"
+              required
+            />
+
+          </div>
+
+
+          <div>
+
+            <label for="amount">
+              Amount
+            </label>
+
+            <input
+              type="number"
+              id="amount"
+              min="0"
+              step="0.01"
+              placeholder="Enter amount"
+              required
+            />
+
+          </div>
+
+
+          <div>
+
+            <label for="category">
+              Category
+            </label>
+
+            <select id="category" required>
+
+              <option value="Electricity">
+                Electricity
+              </option>
+
+              <option value="Water">
+                Water
+              </option>
+
+              <option value="Maintenance">
+                Maintenance
+              </option>
+
+              <option value="Food">
+                Food
+              </option>
+
+              <option value="Internet">
+                Internet
+              </option>
+
+              <option value="Rent">
+                Rent
+              </option>
+
+              <option value="Other">
+                Other
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div>
+
+            <label for="expenseDate">
+              Expense Date
+            </label>
+
+            <input
+              type="date"
+              id="expenseDate"
+              required
+            />
+
+          </div>
+
+
+          <div style="grid-column: 1 / -1">
+
+            <label for="description">
+              Description
+            </label>
+
+            <input
+              type="text"
+              id="description"
+              placeholder="Enter expense description"
+            />
+
+          </div>
+
+        </div>
+
+
+        <button
+          type="submit"
+          class="primary-btn">
+          ➕ Add Expense
+        </button>
+
+
+        <p id="expenseMessage"></p>
+
+      </form>
+
+    </section>
+
+
+    <!-- EXPENSE LIST -->
+
+    <section class="section">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+            🧾 Expense Records
+          </h2>
+
+          <p>
+            Expenses for the selected property.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div id="expenseList">
+
+        <div class="empty-message">
+
+          <div class="icon">
+            🏠
+          </div>
+
+          <h3>
+            Select a Property
+          </h3>
+
+          <p>
+            Select a property above to view its expenses.
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- APP.JS -->
+
+  <script src="../js/app.js"></script>
+
+
+  <script>
+
+    /* =====================================================
+       API URL
+       =====================================================
+
+       We are intentionally defining the backend URL here.
+
+       Spring Boot:
+       http://localhost:8080
+
+       API:
+       /api
+
+       Therefore:
+       http://localhost:8080/api
+    ===================================================== */
+
+    const EXPENSE_API_URL = "http://localhost:8080/api";
+
+
+    /* =====================================================
+       CHECK OWNER LOGIN
+    ===================================================== */
+
+    const owner = getOwner();
+
+    if (!owner || !owner.id) {
+
+      alert(
+        "Owner login information not found. Please login again."
+      );
+
+      window.location.href = "../login.html";
+
+    }
+
+
+    /* =====================================================
+       OWNER NAME
+    ===================================================== */
+
+    document.getElementById("ownerName").textContent =
+      owner.name ||
+      owner.email ||
+      "Owner";
+
+
+    /* =====================================================
+       ELEMENTS
+    ===================================================== */
+
+    const propertySelect =
+      document.getElementById("propertySelect");
+
+    const expenseForm =
+      document.getElementById("expenseForm");
+
+    const expenseList =
+      document.getElementById("expenseList");
+
+    const expenseMessage =
+      document.getElementById("expenseMessage");
+
+    const totalExpenses =
+      document.getElementById("totalExpenses");
+
+    const expenseCount =
+      document.getElementById("expenseCount");
+
+    const connectionMessage =
+      document.getElementById("connectionMessage");
+
+
+    /* =====================================================
+       TODAY'S DATE
+    ===================================================== */
+
+    const today =
+      new Date().toISOString().split("T")[0];
+
+    document.getElementById("expenseDate").value =
+      today;
+
+
+    /* =====================================================
+       LOAD OWNER PROPERTIES
+    ===================================================== */
+
+    async function loadProperties() {
+
+      connectionMessage.innerHTML = "";
+
+      propertySelect.innerHTML = `
+        <option value="">
+          Loading properties...
+        </option>
+      `;
+
+      try {
+
+        console.log(
+          "Loading properties from:",
+          `${EXPENSE_API_URL}/properties/owner/${owner.id}`
+        );
+
+
+        const response = await fetch(
+          `${EXPENSE_API_URL}/properties/owner/${owner.id}`
+        );
+
+
+        if (!response.ok) {
+
+          const errorText =
+            await response.text();
+
+          throw new Error(
+            errorText ||
+            `Server returned ${response.status}`
+          );
+
+        }
+
+
+        const properties =
+          await response.json();
+
+
+        console.log(
+          "Properties received:",
+          properties
+        );
+
+
+        propertySelect.innerHTML = "";
+
+
+        if (
+          !Array.isArray(properties) ||
+          properties.length === 0
+        ) {
+
+          propertySelect.innerHTML = `
+            <option value="">
+              No properties available
+            </option>
+          `;
+
+
+          expenseList.innerHTML = `
+            <div class="empty-message">
+
+              <div class="icon">
+                🏢
+              </div>
+
+              <h3>
+                No PG Property Found
+              </h3>
+
+              <p>
+                Please add a property before managing expenses.
+              </p>
+
+            </div>
+          `;
+
+          return;
+
+        }
+
+
+        const defaultOption =
+          document.createElement("option");
+
+        defaultOption.value = "";
+
+        defaultOption.textContent =
+          "Select Property";
+
+        propertySelect.appendChild(
+          defaultOption
+        );
+
+
+        properties.forEach(
+          function (property) {
+
+            const option =
+              document.createElement("option");
+
+            option.value =
+              property.id;
+
+            option.textContent =
+              property.propertyName ||
+              property.name ||
+              "Unnamed Property";
+
+            propertySelect.appendChild(
+              option
+            );
+
+          }
+        );
+
+
+      } catch (error) {
+
+        console.error(
+          "Property loading error:",
+          error
+        );
+
+
+        propertySelect.innerHTML = `
+          <option value="">
+            Unable to load properties
+          </option>
+        `;
+
+
+        expenseList.innerHTML = `
+          <div class="empty-message">
+
+            <div class="icon">
+              ❌
+            </div>
+
+            <h3>
+              Unable to Load Properties
+            </h3>
+
+            <p>
+              ${escapeHTML(error.message)}
+            </p>
+
+          </div>
+        `;
+
+
+        connectionMessage.innerHTML = `
+          <div class="connection-message">
+
+            <strong>
+              ⚠️ Cannot connect to Smart PG backend.
+            </strong>
+
+            <br><br>
+
+            Make sure your Spring Boot application is running on:
+
+            <br>
+
+            <strong>
+              http://localhost:8080
+            </strong>
+
+            <br><br>
+
+            Then refresh this page.
+
+          </div>
+        `;
+
+      }
+
+    }
+
+
+    /* =====================================================
+       PROPERTY CHANGE
+    ===================================================== */
+
+    propertySelect.addEventListener(
+      "change",
+      function () {
+
+        const propertyId =
+          propertySelect.value;
+
+
+        expenseMessage.textContent = "";
+
+
+        if (!propertyId) {
+
+          expenseList.innerHTML = `
+            <div class="empty-message">
+
+              <div class="icon">
+                🏠
+              </div>
+
+              <h3>
+                Select a Property
+              </h3>
+
+              <p>
+                Select a property above to view its expenses.
+              </p>
+
+            </div>
+          `;
+
+
+          totalExpenses.textContent = "0";
+
+          expenseCount.textContent = "0";
+
+          return;
+
+        }
+
+
+        loadExpenses(propertyId);
+
+      }
+    );
+
+
+    /* =====================================================
+       ADD EXPENSE
+    ===================================================== */
+
+    expenseForm.addEventListener(
+      "submit",
+      async function (event) {
+
+        event.preventDefault();
+
+
+        const propertyId =
+          propertySelect.value;
+
+
+        if (!propertyId) {
+
+          expenseMessage.textContent =
+            "Please select a property.";
+
+          expenseMessage.style.color =
+            "red";
+
+          return;
+
+        }
+
+
+        const title =
+          document
+            .getElementById("title")
+            .value
+            .trim();
+
+
+        const amount =
+          Number(
+            document
+              .getElementById("amount")
+              .value
+          );
+
+
+        const category =
+          document
+            .getElementById("category")
+            .value;
+
+
+        const expenseDate =
+          document
+            .getElementById("expenseDate")
+            .value;
+
+
+        const description =
+          document
+            .getElementById("description")
+            .value
+            .trim();
+
+
+        if (!title) {
+
+          expenseMessage.textContent =
+            "Please enter an expense title.";
+
+          expenseMessage.style.color =
+            "red";
+
+          return;
+
+        }
+
+
+        if (!amount || amount <= 0) {
+
+          expenseMessage.textContent =
+            "Please enter a valid expense amount.";
+
+          expenseMessage.style.color =
+            "red";
+
+          return;
+
+        }
+
+
+        const expense = {
+
+          title: title,
+
+          amount: amount,
+
+          category: category,
+
+          expenseDate: expenseDate,
+
+          description: description
+
+        };
+
+
+        try {
+
+          console.log(
+            "Adding expense:",
+            expense
+          );
+
+
+          const response =
+            await fetch(
+              `${EXPENSE_API_URL}/expenses/owner/${owner.id}/property/${propertyId}`,
+              {
+
+                method: "POST",
+
+                headers: {
+                  "Content-Type":
+                    "application/json"
+                },
+
+                body:
+                  JSON.stringify(expense)
+
+              }
+            );
+
+
+          const responseText =
+            await response.text();
+
+
+          console.log(
+            "Expense response:",
+            responseText
+          );
+
+
+          if (!response.ok) {
+
+            throw new Error(
+              responseText ||
+              `Server returned ${response.status}`
+            );
+
+          }
+
+
+          expenseMessage.textContent =
+            "✅ Expense added successfully.";
+
+          expenseMessage.style.color =
+            "green";
+
+
+          expenseForm.reset();
+
+
+          document.getElementById(
+            "expenseDate"
+          ).value = today;
+
+
+          await loadExpenses(
+            propertyId
+          );
+
+
+        } catch (error) {
+
+          console.error(
+            "Expense error:",
+            error
+          );
+
+
+          expenseMessage.textContent =
+            "❌ Unable to add expense: " +
+            error.message;
+
+          expenseMessage.style.color =
+            "red";
+
+        }
+
+      }
+    );
+
+
+    /* =====================================================
+       LOAD EXPENSES
+    ===================================================== */
+
+    async function loadExpenses(
+      propertyId
+    ) {
+
+      expenseList.innerHTML = `
+        <div class="empty-message">
+
+          <div class="icon">
+            ⏳
+          </div>
+
+          <h3>
+            Loading Expenses...
+          </h3>
+
+        </div>
+      `;
+
+
+      try {
+
+        console.log(
+          "Loading expenses from:",
+          `${EXPENSE_API_URL}/expenses/owner/${owner.id}/property/${propertyId}`
+        );
+
+
+        const response =
+          await fetch(
+            `${EXPENSE_API_URL}/expenses/owner/${owner.id}/property/${propertyId}`
+          );
+
+
+        if (!response.ok) {
+
+          const errorText =
+            await response.text();
+
+          throw new Error(
+            errorText ||
+            `Server returned ${response.status}`
+          );
+
+        }
+
+
+        const expenses =
+          await response.json();
+
+
+        if (
+          !Array.isArray(expenses) ||
+          expenses.length === 0
+        ) {
+
+          totalExpenses.textContent =
+            "0";
+
+          expenseCount.textContent =
+            "0";
+
+
+          expenseList.innerHTML = `
+            <div class="empty-message">
+
+              <div class="icon">
+                🧾
+              </div>
+
+              <h3>
+                No Expenses Yet
+              </h3>
+
+              <p>
+                Add your first expense for this property.
+              </p>
+
+            </div>
+          `;
+
+          return;
+
+        }
+
+
+        let total = 0;
+
+
+        expenses.forEach(
+          function (expense) {
+
+            total +=
+              Number(expense.amount) || 0;
+
+          }
+        );
+
+
+        totalExpenses.textContent =
+          total.toLocaleString(
+            "en-IN",
+            {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 2
+            }
+          );
+
+
+        expenseCount.textContent =
+          expenses.length;
+
+
+        expenseList.innerHTML = "";
+
+
+        const list =
+          document.createElement("div");
+
+        list.className =
+          "expense-list";
+
+
+        expenses.forEach(
+          function (expense) {
+
+            const card =
+              document.createElement("div");
+
+            card.className =
+              "expense-card";
+
+
+            const amount =
+              Number(expense.amount) || 0;
+
+
+            card.innerHTML = `
+
+              <div class="expense-card-top">
+
+                <h3>
+                  ${escapeHTML(
+                    expense.title ||
+                    "Expense"
+                  )}
+                </h3>
+
+                <span class="category-badge">
+
+                  ${escapeHTML(
+                    expense.category ||
+                    "Other"
+                  )}
+
+                </span>
+
+              </div>
+
+
+              <div class="expense-amount">
+
+                ₹${amount.toLocaleString(
+                  "en-IN",
+                  {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 2
+                  }
+                )}
+
+              </div>
+
+
+              <div class="expense-detail">
+
+                <strong>
+                  📅 Date:
+                </strong>
+
+                ${escapeHTML(
+                  expense.expenseDate ||
+                  "-"
+                )}
+
+              </div>
+
+
+              <div class="expense-description">
+
+                <strong>
+                  Description:
+                </strong>
+
+                <br><br>
+
+                ${escapeHTML(
+                  expense.description ||
+                  "No description provided."
+                )}
+
+              </div>
+
+
+              <div class="expense-actions">
+
+                <button
+                  class="delete-btn"
+                  onclick="deleteExpense(${expense.id})"
+                >
+                  🗑️ Delete Expense
+                </button>
+
+              </div>
+
+            `;
+
+
+            list.appendChild(card);
+
+          }
+        );
+
+
+        expenseList.appendChild(list);
+
+
+      } catch (error) {
+
+        console.error(
+          "Load expenses error:",
+          error
+        );
+
+
+        totalExpenses.textContent =
+          "0";
+
+        expenseCount.textContent =
+          "0";
+
+
+        expenseList.innerHTML = `
+          <div class="empty-message">
+
+            <div class="icon">
+              ❌
+            </div>
+
+            <h3>
+              Unable to Load Expenses
+            </h3>
+
+            <p>
+              ${escapeHTML(
+                error.message
+              )}
+            </p>
+
+          </div>
+        `;
+
+      }
+
+    }
+
+
+    /* =====================================================
+       DELETE EXPENSE
+    ===================================================== */
+
+    async function deleteExpense(id) {
+
+      const confirmed =
+        confirm(
+          "Are you sure you want to delete this expense?"
+        );
+
+
+      if (!confirmed) {
+        return;
+      }
+
+
+      try {
+
+        const response =
+          await fetch(
+            `${EXPENSE_API_URL}/expenses/${id}`,
+            {
+              method: "DELETE"
+            }
+          );
+
+
+        const responseText =
+          await response.text();
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            responseText ||
+            "Failed to delete expense."
+          );
+
+        }
+
+
+        alert(
+          "✅ Expense deleted successfully."
+        );
+
+
+        const propertyId =
+          propertySelect.value;
+
+
+        if (propertyId) {
+
+          await loadExpenses(
+            propertyId
+          );
+
+        }
+
+
+      } catch (error) {
+
+        console.error(
+          "Delete expense error:",
+          error
+        );
+
+
+        alert(
+          "❌ Unable to delete expense.\n\n" +
+          error.message
+        );
+
+      }
+
+    }
+
+
+    /* =====================================================
+       ESCAPE HTML
+    ===================================================== */
+
+    function escapeHTML(value) {
+
+      if (
+        value === null ||
+        value === undefined
+      ) {
+
+        return "";
+
+      }
+
+
+      return String(value)
+
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+
+        .replace(
+          /</g,
+          "&lt;"
+        )
+
+        .replace(
+          />/g,
+          "&gt;"
+        )
+
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+
+    }
+
+
+    /* =====================================================
+       LOGOUT
+    ===================================================== */
+
+    document
+      .getElementById("logoutBtn")
+      .addEventListener(
+        "click",
+        function () {
+
+          localStorage.removeItem(
+            "owner"
+          );
+
+          window.location.href =
+            "../login.html";
+
+        }
+      );
+
+
+    /* =====================================================
+       INITIAL LOAD
+    ===================================================== */
+
+    loadProperties();
+
+  </script>
+
+</body>
+</html>

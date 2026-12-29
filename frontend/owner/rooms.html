@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Rooms & Beds - Smart PG Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+
+  <body>
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Owner Panel</p>
+
+      <nav>
+        <a href="dashboard.html"> Dashboard </a>
+
+        <a href="property.html"> Properties </a>
+
+        <a href="rooms.html" class="active"> Rooms & Beds </a>
+
+        <a href="tenants.html"> Tenants </a>
+
+        <a href="payments.html"> Payments </a>
+
+        <a href="expenses.html"> Expenses </a>
+
+        <a href="complaints.html"> Complaints & Maintenance </a>
+
+        <a href="visitors.html"> Visitors </a>
+
+        <a href="notices.html"> Notices & Food </a>
+
+        <a href="documents.html"> Documents & Receipts </a>
+
+        <a href="reports.html"> Reports </a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Rooms & Beds</h1>
+
+          <p>Manage rooms and bed availability</p>
+        </div>
+
+        <div class="owner-info">
+          <span id="ownerName">Owner</span>
+        </div>
+      </header>
+
+      <!-- SELECT PROPERTY -->
+
+      <section class="form-section">
+        <h2>Select Property</h2>
+
+        <select id="propertySelect">
+          <option value="">Loading properties...</option>
+        </select>
+      </section>
+
+      <!-- ADD ROOM -->
+
+      <section class="form-section">
+        <h2>Add Room</h2>
+
+        <form id="roomForm">
+          <div class="form-grid">
+            <div>
+              <label>Room Number</label>
+
+              <input
+                type="text"
+                id="roomNumber"
+                placeholder="Example: 101"
+                required
+              />
+            </div>
+
+            <div>
+              <label>Total Beds</label>
+
+              <input
+                type="number"
+                id="totalBeds"
+                min="1"
+                placeholder="Example: 4"
+                required
+              />
+            </div>
+
+            <div>
+              <label>Rent Per Month (₹)</label>
+
+              <input
+                type="number"
+                id="rent"
+                min="1"
+                placeholder="Example: 8000"
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn">Add Room</button>
+
+          <p id="roomMessage"></p>
+        </form>
+      </section>
+
+      <!-- ROOM LIST -->
+
+      <section class="dashboard-section">
+        <h2>Rooms</h2>
+
+        <div id="roomList">
+          <p>Select a property to view rooms.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- COMMON APP.JS -->
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      /* GET OWNER */
+
+      const owner = JSON.parse(localStorage.getItem("owner"));
+
+      /* CHECK LOGIN */
+
+      if (!owner || !owner.id) {
+        alert("Owner login information not found.");
+
+        window.location.href = "../login.html";
+      }
+
+      /* OWNER NAME */
+
+      document.getElementById("ownerName").textContent =
+        owner.name || owner.email || "Owner";
+
+      /* ELEMENTS */
+
+      const propertySelect = document.getElementById("propertySelect");
+
+      const roomForm = document.getElementById("roomForm");
+
+      const roomList = document.getElementById("roomList");
+
+      const roomMessage = document.getElementById("roomMessage");
+
+      /* LOAD PROPERTIES */
+
+      async function loadProperties() {
+        try {
+          const response = await fetch(
+            `${API_URL}/properties/owner/${owner.id}`,
+          );
+
+          if (!response.ok) {
+            throw new Error("Unable to load properties");
+          }
+
+          const properties = await response.json();
+
+          propertySelect.innerHTML = "";
+
+          if (!properties || properties.length === 0) {
+            propertySelect.innerHTML = `
+              <option value="">
+                No properties available
+              </option>
+            `;
+
+            roomList.innerHTML = "<p>Please add a property first.</p>";
+
+            return;
+          }
+
+          const defaultOption = document.createElement("option");
+
+          defaultOption.value = "";
+
+          defaultOption.textContent = "Select Property";
+
+          propertySelect.appendChild(defaultOption);
+
+          properties.forEach(function (property) {
+            const option = document.createElement("option");
+
+            option.value = property.id;
+
+            option.textContent = property.propertyName;
+
+            propertySelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Property loading error:", error);
+
+          propertySelect.innerHTML = `
+            <option value="">
+              Unable to load properties
+            </option>
+          `;
+        }
+      }
+
+      /* PROPERTY SELECT */
+
+      propertySelect.addEventListener("change", function () {
+        const propertyId = propertySelect.value;
+
+        if (!propertyId) {
+          roomList.innerHTML = "<p>Select a property to view rooms.</p>";
+
+          return;
+        }
+
+        loadRooms(propertyId);
+      });
+
+      /* ADD ROOM */
+
+      roomForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const propertyId = propertySelect.value;
+
+        if (!propertyId) {
+          roomMessage.textContent = "Please select a property.";
+
+          roomMessage.style.color = "red";
+
+          return;
+        }
+
+        const room = {
+          roomNumber: document.getElementById("roomNumber").value.trim(),
+
+          totalBeds: Number(document.getElementById("totalBeds").value),
+
+          rent: Number(document.getElementById("rent").value),
+        };
+
+        try {
+          const response = await fetch(
+            `${API_URL}/rooms/property/${propertyId}`,
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type": "application/json",
+              },
+
+              body: JSON.stringify(room),
+            },
+          );
+
+          const text = await response.text();
+
+          if (response.ok) {
+            roomMessage.textContent = "Room added successfully!";
+
+            roomMessage.style.color = "green";
+
+            roomForm.reset();
+
+            loadRooms(propertyId);
+          } else {
+            roomMessage.textContent = text || "Failed to add room.";
+
+            roomMessage.style.color = "red";
+          }
+        } catch (error) {
+          console.error("Room error:", error);
+
+          roomMessage.textContent = "Cannot connect to server.";
+
+          roomMessage.style.color = "red";
+        }
+      });
+
+      /* LOAD ROOMS */
+
+      async function loadRooms(propertyId) {
+        try {
+          roomList.innerHTML = "<p>Loading rooms...</p>";
+
+          const response = await fetch(
+            `${API_URL}/rooms/property/${propertyId}`,
+          );
+
+          if (!response.ok) {
+            throw new Error("Unable to load rooms");
+          }
+
+          const rooms = await response.json();
+
+          if (!rooms || rooms.length === 0) {
+            roomList.innerHTML = "<p>No rooms added yet.</p>";
+
+            return;
+          }
+
+          roomList.innerHTML = "";
+
+          rooms.forEach(function (room) {
+            const card = document.createElement("div");
+
+            card.className = "property-card";
+
+            card.innerHTML = `
+
+              <h3>
+                Room ${room.roomNumber}
+              </h3>
+
+              <p>
+                <strong>Total Beds:</strong>
+                ${room.totalBeds}
+              </p>
+
+              <p>
+                <strong>Available Beds:</strong>
+                ${room.availableBeds}
+              </p>
+
+              <p>
+                <strong>Occupied Beds:</strong>
+                ${room.totalBeds - room.availableBeds}
+              </p>
+
+              <p>
+                <strong>Rent:</strong>
+                ₹${room.rent || 0} / month
+              </p>
+
+              <br>
+
+              <button
+                class="primary-btn"
+                onclick="deleteRoom(${room.id})"
+              >
+                Delete
+              </button>
+
+            `;
+
+            roomList.appendChild(card);
+          });
+        } catch (error) {
+          console.error("Load rooms error:", error);
+
+          roomList.innerHTML = "<p>Unable to load rooms.</p>";
+        }
+      }
+
+      /* DELETE ROOM */
+
+      async function deleteRoom(id) {
+        const confirmDelete = confirm(
+          "Are you sure you want to delete this room?",
+        );
+
+        if (!confirmDelete) {
+          return;
+        }
+
+        try {
+          console.log("Deleting room ID:", id);
+
+          const response = await fetch(`${API_URL}/rooms/${id}`, {
+            method: "DELETE",
+          });
+
+          const text = await response.text();
+
+          console.log("Delete response status:", response.status);
+
+          console.log("Delete response:", text);
+
+          if (response.ok) {
+            alert(text || "Room deleted successfully.");
+
+            const propertyId = propertySelect.value;
+
+            if (propertyId) {
+              await loadRooms(propertyId);
+            }
+
+            return;
+          }
+
+          alert(
+            text ||
+              `Failed to delete room. Server returned status: ${response.status}`,
+          );
+        } catch (error) {
+          console.error("Delete room error:", error);
+
+          alert("Cannot connect to server. Make sure Spring Boot is running.");
+        }
+      }
+
+      /* LOGOUT */
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("owner");
+
+          window.location.href = "../login.html";
+        });
+
+      /* INITIAL LOAD */
+
+      loadProperties();
+    </script>
+  </body>
+</html>

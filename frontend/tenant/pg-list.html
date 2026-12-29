@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Find a PG - Smart PG Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <style>
+      .search-section {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .search-box {
+        display: flex;
+        gap: 12px;
+        max-width: 700px;
+      }
+
+      .search-box input {
+        flex: 1;
+        padding: 14px 16px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 16px;
+        outline: none;
+      }
+
+      .search-box button {
+        padding: 14px 25px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #2563eb;
+        color: white;
+        font-size: 16px;
+      }
+
+      .search-box button:hover {
+        background: #1d4ed8;
+      }
+
+      .pg-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+
+        gap: 22px;
+      }
+
+      .pg-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: 0.25s;
+      }
+
+      .pg-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.13);
+      }
+
+      .pg-image {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        background: #e5e7eb;
+      }
+
+      .pg-content {
+        padding: 18px;
+      }
+
+      .pg-content h3 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        font-size: 21px;
+      }
+
+      .location {
+        color: #666;
+        margin-bottom: 12px;
+      }
+
+      .rent {
+        font-size: 20px;
+        font-weight: bold;
+        color: #16a34a;
+        margin-bottom: 12px;
+      }
+
+      .facility-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 15px;
+      }
+
+      .facility {
+        background: #eff6ff;
+        color: #2563eb;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 13px;
+      }
+
+      .details-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 9px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-size: 15px;
+      }
+
+      .details-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .empty-message {
+        background: white;
+        padding: 35px;
+        border-radius: 15px;
+        text-align: center;
+        color: #666;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 30px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Tenant Panel</p>
+
+      <nav>
+        <a href="dashboard.html"> Dashboard </a>
+
+        <a href="pg-list.html" class="active"> Find a PG </a>
+
+        <a href="my-pg.html"> My PG </a>
+
+        <a href="payments.html"> Payments </a>
+
+        <a href="complaints.html"> Complaints </a>
+
+        <a href="visitors.html"> Visitors </a>
+
+        <a href="notices.html"> Notices & Food </a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+      <!-- TOP BAR -->
+
+      <header class="topbar">
+        <div>
+          <h1>Find Your Perfect PG</h1>
+
+          <p>Search PGs by area or city</p>
+        </div>
+
+        <div class="owner-info">
+          <span id="tenantName"> Tenant </span>
+        </div>
+      </header>
+
+      <!-- SEARCH -->
+
+      <section class="search-section">
+        <h2>🔍 Search PGs</h2>
+
+        <p>Enter an area or city to find available PGs.</p>
+
+        <div class="search-box">
+          <input
+            type="text"
+            id="citySearch"
+            placeholder="Example: Pune, Wakad, Hinjewadi..."
+          />
+
+          <button id="searchBtn">Search</button>
+        </div>
+      </section>
+
+      <!-- PG LIST -->
+
+      <section>
+        <h2>Available PGs</h2>
+
+        <div id="pgList" class="pg-grid">
+          <div class="loading">Loading PGs...</div>
+        </div>
+      </section>
+    </main>
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      // ==========================================
+      // API
+      // ==========================================
+
+      const API_URL = "http://localhost:8080/api";
+
+      // ==========================================
+      // GET TENANT
+      // ==========================================
+
+      const tenant = JSON.parse(localStorage.getItem("tenant"));
+
+      if (!tenant || !tenant.id) {
+        window.location.href = "../login.html";
+      }
+
+      // ==========================================
+      // SHOW TENANT NAME
+      // ==========================================
+
+      document.getElementById("tenantName").textContent =
+        tenant.name || tenant.email || "Tenant";
+
+      // ==========================================
+      // ELEMENTS
+      // ==========================================
+
+      const citySearch = document.getElementById("citySearch");
+
+      const searchBtn = document.getElementById("searchBtn");
+
+      const pgList = document.getElementById("pgList");
+
+      // ==========================================
+      // LOAD ALL PGs
+      // ==========================================
+
+      async function loadPGs() {
+        pgList.innerHTML = `
+                <div class="loading">
+                    Loading PGs...
+                </div>
+            `;
+
+        try {
+          const response = await fetch(`${API_URL}/properties`);
+
+          if (!response.ok) {
+            throw new Error("Unable to load PGs");
+          }
+
+          const properties = await response.json();
+
+          displayPGs(properties);
+        } catch (error) {
+          console.error(error);
+
+          pgList.innerHTML = `
+                    <div class="empty-message">
+                        <h3>
+                            Unable to load PGs
+                        </h3>
+
+                        <p>
+                            Make sure the Spring Boot
+                            backend is running.
+                        </p>
+                    </div>
+                `;
+        }
+      }
+
+      // ==========================================
+      // SEARCH PGs
+      // ==========================================
+
+      async function searchPGs() {
+        const city = citySearch.value.trim();
+
+        if (!city) {
+          loadPGs();
+
+          return;
+        }
+
+        pgList.innerHTML = `
+                <div class="loading">
+                    Searching PGs...
+                </div>
+            `;
+
+        try {
+          const response = await fetch(
+            `${API_URL}/properties/search?city=${encodeURIComponent(city)}`,
+          );
+
+          if (!response.ok) {
+            throw new Error("Search failed");
+          }
+
+          const properties = await response.json();
+
+          displayPGs(properties);
+        } catch (error) {
+          console.error(error);
+
+          pgList.innerHTML = `
+                    <div class="empty-message">
+                        Unable to search PGs.
+                    </div>
+                `;
+        }
+      }
+
+      // ==========================================
+      // DISPLAY PGs
+      // ==========================================
+
+      function displayPGs(properties) {
+        if (!properties || properties.length === 0) {
+          pgList.innerHTML = `
+                    <div class="empty-message">
+
+                        <h3>
+                            No PGs found
+                        </h3>
+
+                        <p>
+                            Try searching another
+                            area or city.
+                        </p>
+
+                    </div>
+                `;
+
+          return;
+        }
+
+        pgList.innerHTML = "";
+
+        properties.forEach(function (property) {
+          const card = document.createElement("div");
+
+          card.className = "pg-card";
+
+          // ==================================
+          // IMAGE
+          // ==================================
+
+          let imageUrl = "https://via.placeholder.com/600x400?text=PG+Image";
+
+          if (property.images && property.images.length > 0) {
+            imageUrl = property.images[0];
+          }
+
+          // ==================================
+          // FACILITIES
+          // ==================================
+
+          let facilitiesHTML = "";
+
+          if (property.facilities && property.facilities.length > 0) {
+            property.facilities.slice(0, 5).forEach(function (facility) {
+              facilitiesHTML += `
+                                        <span class="facility">
+                                            ${facility}
+                                        </span>
+                                    `;
+            });
+          }
+
+          // Kitchen
+
+          if (property.hasKitchen) {
+            facilitiesHTML += `
+                            <span class="facility">
+                                🍳 Kitchen
+                            </span>
+                        `;
+          }
+
+          // Hall
+
+          if (property.hasHall) {
+            facilitiesHTML += `
+                            <span class="facility">
+                                🛋 Hall
+                            </span>
+                        `;
+          }
+
+          // ==================================
+          // CARD
+          // ==================================
+
+          card.innerHTML = `
+
+                        <img
+                            src="${imageUrl}"
+                            class="pg-image"
+                            alt="PG Image"
+                            onerror="this.src='https://via.placeholder.com/600x400?text=PG+Image'"
+                        >
+
+                        <div class="pg-content">
+
+                            <h3>
+                                ${property.propertyName || "PG"}
+                            </h3>
+
+                            <div class="location">
+                                📍
+                                ${property.address || ""}
+                                ${property.city || ""}
+                            </div>
+
+                            <div class="rent">
+
+                                ₹${property.rent || "Not specified"}
+
+                                <small>
+                                    / month
+                                </small>
+
+                            </div>
+
+                            <div class="facility-container">
+
+                                ${facilitiesHTML}
+
+                            </div>
+
+                            <p>
+                                🛏
+                                ${property.totalBeds || 0}
+                                Beds
+                            </p>
+
+                            <button
+                                class="details-btn"
+                                onclick="viewPG(${property.id})"
+                            >
+                                View Details
+                            </button>
+
+                        </div>
+
+                    `;
+
+          pgList.appendChild(card);
+        });
+      }
+
+      // ==========================================
+      // VIEW PG DETAILS
+      // ==========================================
+
+      function viewPG(id) {
+        localStorage.setItem("selectedPropertyId", id);
+
+        window.location.href = "my-pg.html";
+      }
+
+      // ==========================================
+      // SEARCH BUTTON
+      // ==========================================
+
+      searchBtn.addEventListener("click", searchPGs);
+
+      // ==========================================
+      // ENTER KEY SEARCH
+      // ==========================================
+
+      citySearch.addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+          searchPGs();
+        }
+      });
+
+      // ==========================================
+      // LOGOUT
+      // ==========================================
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("tenant");
+
+          localStorage.removeItem("selectedPropertyId");
+
+          window.location.href = "../login.html";
+        });
+
+      // ==========================================
+      // INITIAL LOAD
+      // ==========================================
+
+      loadPGs();
+    </script>
+  </body>
+</html>

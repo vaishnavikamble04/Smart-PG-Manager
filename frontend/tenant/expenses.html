@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Expenses - Smart PG Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+      }
+
+      /* =========================
+         SIDEBAR
+      ========================= */
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 240px;
+        height: 100vh;
+        background: linear-gradient(180deg, #0f172a, #1e293b);
+        color: white;
+        padding: 25px 15px;
+        z-index: 100;
+      }
+
+      .sidebar h2 {
+        text-align: center;
+        margin: 0;
+        font-size: 25px;
+      }
+
+      .sidebar-subtitle {
+        text-align: center;
+        color: #94a3b8;
+        margin: 7px 0 30px;
+      }
+
+      .sidebar nav a {
+        display: block;
+        text-decoration: none;
+        color: #cbd5e1;
+        padding: 13px 15px;
+        border-radius: 9px;
+        margin-bottom: 6px;
+        transition: 0.2s;
+      }
+
+      .sidebar nav a:hover,
+      .sidebar nav a.active {
+        background: #2563eb;
+        color: white;
+      }
+
+      .logout-btn {
+        width: 100%;
+        margin-top: 25px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #ef4444;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .logout-btn:hover {
+        background: #dc2626;
+      }
+
+      /* =========================
+         MAIN CONTENT
+      ========================= */
+
+      .main-content {
+        margin-left: 240px;
+        padding: 30px;
+        min-height: 100vh;
+      }
+
+      /* =========================
+         TOPBAR
+      ========================= */
+
+      .topbar {
+        background: white;
+        padding: 24px 28px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 25px;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .topbar h1 {
+        margin: 0 0 6px;
+        color: #172554;
+        font-size: 30px;
+      }
+
+      .topbar p {
+        margin: 0;
+        color: #64748b;
+      }
+
+      .tenant-info {
+        font-weight: bold;
+        color: #2563eb;
+        background: #eff6ff;
+        padding: 12px 18px;
+        border-radius: 12px;
+      }
+
+      /* =========================
+         SUMMARY
+      ========================= */
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .summary-card {
+        background: white;
+        padding: 22px;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+      }
+
+      .summary-icon {
+        font-size: 30px;
+        margin-bottom: 10px;
+      }
+
+      .summary-title {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+
+      .summary-value {
+        font-size: 26px;
+        font-weight: bold;
+        color: #172554;
+      }
+
+      /* =========================
+         PAGE HEADER
+      ========================= */
+
+      .page-header {
+        margin-bottom: 20px;
+      }
+
+      .page-header h2 {
+        margin: 0;
+        color: #172554;
+      }
+
+      /* =========================
+         EXPENSES
+      ========================= */
+
+      .expense-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+      }
+
+      .expense-card {
+        background: white;
+        border-radius: 16px;
+        padding: 22px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        transition: 0.2s;
+      }
+
+      .expense-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+      }
+
+      .expense-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .expense-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: #eff6ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 23px;
+      }
+
+      .expense-card h3 {
+        margin: 0 0 8px;
+        color: #172554;
+      }
+
+      .expense-description {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 18px;
+      }
+
+      .expense-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .info-box {
+        background: #f8fafc;
+        padding: 11px;
+        border-radius: 9px;
+        font-size: 13px;
+      }
+
+      .info-box span {
+        display: block;
+        color: #64748b;
+        margin-bottom: 4px;
+      }
+
+      .info-box strong {
+        color: #1e293b;
+      }
+
+      .expense-amount {
+        margin-top: 18px;
+        padding: 14px;
+        background: #eff6ff;
+        border-radius: 10px;
+      }
+
+      .amount-label {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+
+      .amount {
+        color: #1d4ed8;
+        font-size: 23px;
+        font-weight: bold;
+      }
+
+      /* =========================
+         MESSAGE
+      ========================= */
+
+      .message {
+        grid-column: 1 / -1;
+        text-align: center;
+        background: white;
+        padding: 45px 20px;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+      }
+
+      .message h3 {
+        margin-top: 0;
+        color: #334155;
+      }
+
+      .message p {
+        color: #64748b;
+      }
+
+      /* =========================
+         RESPONSIVE
+      ========================= */
+
+      @media (max-width: 900px) {
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 800px) {
+        .sidebar {
+          position: relative;
+          width: 100%;
+          height: auto;
+        }
+
+        .main-content {
+          margin-left: 0;
+          padding: 15px;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+
+        .expense-container {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Tenant Panel</p>
+
+      <nav>
+        <a href="dashboard.html">🏠 Dashboard</a>
+
+        <a href="payments.html">💰 Rent & Payments</a>
+
+        <a href="expenses.html" class="active">💸 Expenses</a>
+
+        <a href="complaints.html">🛠 Complaints & Maintenance</a>
+
+        <a href="notices.html">📢 Notices</a>
+
+        <a href="documents.html">📄 Documents & Receipts</a>
+
+        <a href="reports.html">📊 Reports</a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Expenses 💸</h1>
+
+          <p>View expenses for your PG property.</p>
+        </div>
+
+        <div class="tenant-info">
+          Welcome,
+          <span id="tenantName">Tenant</span>
+        </div>
+      </header>
+
+      <!-- SUMMARY -->
+
+      <section class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-icon">💰</div>
+
+          <div class="summary-title">Total Expenses</div>
+
+          <div class="summary-value">₹<span id="totalExpenses">0</span></div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon">📋</div>
+
+          <div class="summary-title">Number of Expenses</div>
+
+          <div class="summary-value">
+            <span id="expenseCount">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE HEADER -->
+
+      <div class="page-header">
+        <h2>Property Expenses</h2>
+      </div>
+
+      <!-- EXPENSE LIST -->
+
+      <div id="expenseContainer" class="expense-container">
+        <div class="message">
+          <h3>💸 Loading Expenses...</h3>
+
+          <p>Please wait while we load expenses.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- COMMON JAVASCRIPT -->
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      /* ==========================================
+         GET LOGGED IN TENANT
+      ========================================== */
+
+      const tenant = getTenant();
+
+      if (!tenant || !tenant.id) {
+        alert("Tenant login information not found.");
+
+        window.location.href = "../login.html";
+      }
+
+      /* ==========================================
+         SHOW TENANT NAME
+      ========================================== */
+
+      document.getElementById("tenantName").textContent =
+        tenant.name || tenant.email || "Tenant";
+
+      /* ==========================================
+         PAGE ELEMENTS
+      ========================================== */
+
+      const expenseContainer = document.getElementById("expenseContainer");
+
+      const totalExpenses = document.getElementById("totalExpenses");
+
+      const expenseCount = document.getElementById("expenseCount");
+
+      /* ==========================================
+         LOAD EXPENSES
+
+         IMPORTANT:
+         We directly send the tenant ID.
+
+         Backend endpoint:
+         /api/expenses/tenant/{tenantId}
+
+         No ownerId is required here.
+      ========================================== */
+
+      async function loadExpenses() {
+        try {
+          console.log("Loading expenses for tenant ID:", tenant.id);
+
+          const response = await fetch(
+            `${API_URL}/expenses/tenant/${tenant.id}`,
+          );
+
+          const text = await response.text();
+
+          let expenses;
+
+          try {
+            expenses = text ? JSON.parse(text) : [];
+          } catch {
+            throw new Error(text || "Unable to load expenses.");
+          }
+
+          if (!response.ok) {
+            throw new Error(
+              typeof expenses === "string"
+                ? expenses
+                : "Unable to load expenses.",
+            );
+          }
+
+          if (!Array.isArray(expenses)) {
+            throw new Error("Invalid expense data received.");
+          }
+
+          displayExpenses(expenses);
+        } catch (error) {
+          console.error("Expense loading error:", error);
+
+          showErrorMessage(error.message);
+        }
+      }
+
+      /* ==========================================
+         DISPLAY EXPENSES
+      ========================================== */
+
+      function displayExpenses(expenses) {
+        expenseContainer.innerHTML = "";
+
+        if (!expenses || expenses.length === 0) {
+          showEmptyExpenses();
+
+          return;
+        }
+
+        let total = 0;
+
+        expenses.forEach(function (expense) {
+          const amount = Number(expense.amount) || 0;
+
+          total += amount;
+
+          createExpenseCard(expense);
+        });
+
+        totalExpenses.textContent = total.toLocaleString("en-IN");
+
+        expenseCount.textContent = expenses.length;
+      }
+
+      /* ==========================================
+         CREATE EXPENSE CARD
+      ========================================== */
+
+      function createExpenseCard(expense) {
+        const card = document.createElement("div");
+
+        card.className = "expense-card";
+
+        const category = expense.category || "Other";
+
+        const title = expense.title || "Expense";
+
+        const description = expense.description || "No description available.";
+
+        const expenseDate = expense.expenseDate || "-";
+
+        const amount = Number(expense.amount) || 0;
+
+        const icon = getExpenseIcon(category);
+
+        card.innerHTML = `
+          <div class="expense-top">
+            <div class="expense-icon">
+              ${icon}
+            </div>
+          </div>
+
+          <h3>
+            ${escapeHTML(title)}
+          </h3>
+
+          <div class="expense-description">
+            ${escapeHTML(description)}
+          </div>
+
+          <div class="expense-info">
+
+            <div class="info-box">
+              <span>Category</span>
+
+              <strong>
+                ${escapeHTML(category)}
+              </strong>
+            </div>
+
+            <div class="info-box">
+              <span>Expense Date</span>
+
+              <strong>
+                ${escapeHTML(formatDate(expenseDate))}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="expense-amount">
+
+            <div class="amount-label">
+              Amount
+            </div>
+
+            <div class="amount">
+              ₹${amount.toLocaleString("en-IN")}
+            </div>
+
+          </div>
+        `;
+
+        expenseContainer.appendChild(card);
+      }
+
+      /* ==========================================
+         EXPENSE ICON
+      ========================================== */
+
+      function getExpenseIcon(category) {
+        const value = String(category).toLowerCase();
+
+        if (value.includes("electric")) {
+          return "⚡";
+        }
+
+        if (value.includes("water")) {
+          return "💧";
+        }
+
+        if (value.includes("internet")) {
+          return "🌐";
+        }
+
+        if (value.includes("maintenance")) {
+          return "🛠️";
+        }
+
+        if (value.includes("food")) {
+          return "🍱";
+        }
+
+        if (value.includes("rent")) {
+          return "🏠";
+        }
+
+        return "💸";
+      }
+
+      /* ==========================================
+         FORMAT DATE
+      ========================================== */
+
+      function formatDate(dateValue) {
+        if (!dateValue || dateValue === "-") {
+          return "-";
+        }
+
+        const date = new Date(dateValue);
+
+        if (isNaN(date.getTime())) {
+          return dateValue;
+        }
+
+        return date.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      /* ==========================================
+         NO EXPENSES
+      ========================================== */
+
+      function showEmptyExpenses() {
+        expenseContainer.innerHTML = `
+          <div class="message">
+
+            <h3>
+              🎉 No Expenses
+            </h3>
+
+            <p>
+              No expenses have been added
+              for your property yet.
+            </p>
+
+          </div>
+        `;
+
+        totalExpenses.textContent = "0";
+
+        expenseCount.textContent = "0";
+      }
+
+      /* ==========================================
+         ERROR MESSAGE
+      ========================================== */
+
+      function showErrorMessage(errorMessage) {
+        expenseContainer.innerHTML = `
+          <div class="message">
+
+            <h3>
+              ❌ Unable to Load Expenses
+            </h3>
+
+            <p>
+              ${escapeHTML(errorMessage)}
+            </p>
+
+          </div>
+        `;
+
+        totalExpenses.textContent = "0";
+
+        expenseCount.textContent = "0";
+      }
+
+      /* ==========================================
+         ESCAPE HTML
+      ========================================== */
+
+      function escapeHTML(value) {
+        if (value === null || value === undefined) {
+          return "";
+        }
+
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      /* ==========================================
+         LOGOUT
+      ========================================== */
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          logoutTenant();
+        });
+
+      /* ==========================================
+         LOAD PAGE
+      ========================================== */
+
+      loadExpenses();
+    </script>
+  </body>
+</html>

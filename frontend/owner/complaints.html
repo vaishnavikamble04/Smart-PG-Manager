@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Complaints & Maintenance - Smart PG Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <style>
+      .complaint-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+      }
+
+      .complaint-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 18px;
+      }
+
+      .complaint-header h3 {
+        margin: 0;
+        color: #172554;
+        font-size: 20px;
+      }
+
+      .complaint-date {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .complaint-details {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .complaint-detail {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 13px;
+      }
+
+      .complaint-label {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 5px;
+      }
+
+      .complaint-value {
+        color: #1e293b;
+        font-weight: 600;
+        word-break: break-word;
+      }
+
+      .complaint-description {
+        background: #f8fafc;
+        border-left: 4px solid #2563eb;
+        padding: 14px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+      }
+
+      .complaint-description strong {
+        display: block;
+        margin-bottom: 6px;
+        color: #172554;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .status-progress {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .status-unknown {
+        background: #e2e8f0;
+        color: #334155;
+      }
+
+      .category-badge {
+        display: inline-block;
+        background: #eff6ff;
+        color: #1d4ed8;
+        padding: 6px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .refresh-btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .refresh-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .property-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 20px;
+        color: #1e3a8a;
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+      }
+
+      .summary-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+      }
+
+      .summary-card h3 {
+        margin: 0;
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .summary-number {
+        margin-top: 7px;
+        font-size: 27px;
+        font-weight: bold;
+        color: #172554;
+      }
+
+      .empty-message {
+        text-align: center;
+        padding: 45px 20px;
+        color: #64748b;
+      }
+
+      .empty-message .icon {
+        font-size: 45px;
+        margin-bottom: 10px;
+      }
+
+      .empty-message h3 {
+        color: #334155;
+        margin: 5px 0;
+      }
+
+      .delete-btn {
+        padding: 9px 15px;
+        border: none;
+        border-radius: 8px;
+        background: #dc2626;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .delete-btn:hover {
+        background: #b91c1c;
+      }
+
+      @media (max-width: 900px) {
+        .summary {
+          grid-template-columns: 1fr;
+        }
+
+        .complaint-details {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .complaint-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ==========================================
+         SIDEBAR
+    =========================================== -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Owner Panel</p>
+
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+
+        <a href="property.html">Properties</a>
+
+        <a href="rooms.html">Rooms & Beds</a>
+
+        <a href="tenants.html">Tenants</a>
+
+        <a href="payments.html">Payments</a>
+
+        <a href="expenses.html">Expenses</a>
+
+        <a href="complaints.html" class="active"> Complaints & Maintenance </a>
+
+        <a href="visitors.html">Visitors</a>
+
+        <a href="notices.html">Notices & Food</a>
+
+        <a href="documents.html">Documents & Receipts</a>
+
+        <a href="reports.html">Reports</a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- ==========================================
+         MAIN CONTENT
+    =========================================== -->
+
+    <main class="main-content">
+      <!-- TOPBAR -->
+
+      <header class="topbar">
+        <div>
+          <h1>🛠️ Complaints & Maintenance</h1>
+
+          <p>View and manage complaints submitted by tenants.</p>
+        </div>
+
+        <div class="owner-info">
+          Welcome,
+          <span id="ownerName">Owner</span>
+        </div>
+      </header>
+
+      <!-- ==========================================
+           PROPERTY SELECTION
+      =========================================== -->
+
+      <section class="form-section">
+        <h2>🏢 Select Property</h2>
+
+        <p>
+          Select a property to view complaints submitted by tenants staying in
+          that PG.
+        </p>
+
+        <select id="propertySelect">
+          <option value="">Loading properties...</option>
+        </select>
+      </section>
+
+      <!-- ==========================================
+           SUMMARY
+      =========================================== -->
+
+      <section class="summary">
+        <div class="summary-card">
+          <h3>Total Complaints</h3>
+
+          <div class="summary-number" id="totalComplaints">0</div>
+        </div>
+
+        <div class="summary-card">
+          <h3>Pending</h3>
+
+          <div class="summary-number" id="pendingComplaints">0</div>
+        </div>
+
+        <div class="summary-card">
+          <h3>Resolved</h3>
+
+          <div class="summary-number" id="resolvedComplaints">0</div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           COMPLAINT LIST
+      =========================================== -->
+
+      <section class="dashboard-section">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+          "
+        >
+          <div>
+            <h2>Tenant Complaints</h2>
+
+            <p style="color: #64748b">
+              Complaints submitted by tenants for the selected property.
+            </p>
+          </div>
+
+          <button class="refresh-btn" id="refreshBtn">🔄 Refresh</button>
+        </div>
+
+        <div
+          id="selectedPropertyInfo"
+          class="property-info"
+          style="display: none"
+        ></div>
+
+        <div id="complaintList">
+          <div class="empty-message">
+            <div class="icon">🏢</div>
+
+            <h3>Select a Property</h3>
+
+            <p>Select a property above to view tenant complaints.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         APP.JS
+    =========================================== -->
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      /* =====================================================
+         OWNER LOGIN
+      ===================================================== */
+
+      const owner = getOwner();
+
+      if (!owner || !owner.id) {
+        alert("Owner login information not found. Please login again.");
+
+        window.location.href = "../login.html";
+      }
+
+      /* =====================================================
+         OWNER NAME
+      ===================================================== */
+
+      document.getElementById("ownerName").textContent =
+        owner.name || owner.email || "Owner";
+
+      /* =====================================================
+         VARIABLES
+      ===================================================== */
+
+      const propertySelect = document.getElementById("propertySelect");
+
+      const complaintList = document.getElementById("complaintList");
+
+      const refreshBtn = document.getElementById("refreshBtn");
+
+      const totalComplaints = document.getElementById("totalComplaints");
+
+      const pendingComplaints = document.getElementById("pendingComplaints");
+
+      const resolvedComplaints = document.getElementById("resolvedComplaints");
+
+      const selectedPropertyInfo = document.getElementById(
+        "selectedPropertyInfo",
+      );
+
+      let ownerProperties = [];
+
+      /* =====================================================
+         PAGE LOAD
+      ===================================================== */
+
+      loadProperties();
+
+      /* =====================================================
+         LOAD OWNER PROPERTIES
+      ===================================================== */
+
+      async function loadProperties() {
+        try {
+          const response = await fetch(
+            `${API_URL}/properties/owner/${owner.id}`,
+          );
+
+          if (!response.ok) {
+            const text = await response.text();
+
+            throw new Error(text || "Unable to load properties.");
+          }
+
+          ownerProperties = await response.json();
+
+          propertySelect.innerHTML = "";
+
+          if (!Array.isArray(ownerProperties) || ownerProperties.length === 0) {
+            propertySelect.innerHTML =
+              '<option value="">No properties available</option>';
+
+            complaintList.innerHTML = `
+
+              <div class="empty-message">
+
+                <div class="icon">
+                  🏢
+                </div>
+
+                <h3>
+                  No PG Property Found
+                </h3>
+
+                <p>
+                  Please add a property before viewing complaints.
+                </p>
+
+              </div>
+
+            `;
+
+            resetSummary();
+
+            return;
+          }
+
+          const defaultOption = document.createElement("option");
+
+          defaultOption.value = "";
+
+          defaultOption.textContent = "Select Property";
+
+          propertySelect.appendChild(defaultOption);
+
+          ownerProperties.forEach(function (property) {
+            const option = document.createElement("option");
+
+            option.value = property.id;
+
+            option.textContent =
+              property.propertyName || "Property " + property.id;
+
+            propertySelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Property loading error:", error);
+
+          propertySelect.innerHTML =
+            '<option value="">Unable to load properties</option>';
+
+          complaintList.innerHTML = `
+
+            <div class="empty-message">
+
+              <div class="icon">
+                ❌
+              </div>
+
+              <h3>
+                Unable to Load Properties
+              </h3>
+
+              <p>
+                ${escapeHTML(error.message)}
+              </p>
+
+            </div>
+
+          `;
+
+          resetSummary();
+        }
+      }
+
+      /* =====================================================
+         PROPERTY CHANGE
+      ===================================================== */
+
+      propertySelect.addEventListener("change", function () {
+        const propertyId = propertySelect.value;
+
+        if (!propertyId) {
+          selectedPropertyInfo.style.display = "none";
+
+          complaintList.innerHTML = `
+
+              <div class="empty-message">
+
+                <div class="icon">
+                  🏢
+                </div>
+
+                <h3>
+                  Select a Property
+                </h3>
+
+                <p>
+                  Select a property above to view tenant complaints.
+                </p>
+
+              </div>
+
+            `;
+
+          resetSummary();
+
+          return;
+        }
+
+        loadComplaints(propertyId);
+      });
+
+      /* =====================================================
+         REFRESH
+      ===================================================== */
+
+      refreshBtn.addEventListener("click", function () {
+        const propertyId = propertySelect.value;
+
+        if (!propertyId) {
+          alert("Please select a property first.");
+
+          return;
+        }
+
+        loadComplaints(propertyId);
+      });
+
+      /* =====================================================
+         LOAD COMPLAINTS
+      ===================================================== */
+
+      async function loadComplaints(propertyId) {
+        complaintList.innerHTML = `
+
+          <div class="empty-message">
+
+            <div class="icon">
+              ⏳
+            </div>
+
+            <h3>
+              Loading complaints...
+            </h3>
+
+            <p>
+              Please wait.
+            </p>
+
+          </div>
+
+        `;
+
+        resetSummary();
+
+        try {
+          const response = await fetch(
+            `${API_URL}/complaints/owner/${owner.id}/property/${propertyId}`,
+          );
+
+          const responseText = await response.text();
+
+          if (!response.ok) {
+            throw new Error(responseText || "Unable to load complaints.");
+          }
+
+          let complaints = [];
+
+          try {
+            complaints = responseText ? JSON.parse(responseText) : [];
+          } catch (error) {
+            throw new Error("Invalid complaint data received from server.");
+          }
+
+          if (!Array.isArray(complaints)) {
+            complaints = [];
+          }
+
+          console.log("Property complaints:", complaints);
+
+          updateSelectedPropertyInfo(propertyId);
+
+          updateSummary(complaints);
+
+          displayComplaints(complaints);
+        } catch (error) {
+          console.error("Load complaints error:", error);
+
+          complaintList.innerHTML = `
+
+            <div class="empty-message">
+
+              <div class="icon">
+                ❌
+              </div>
+
+              <h3>
+                Unable to Load Complaints
+              </h3>
+
+              <p>
+                ${escapeHTML(error.message)}
+              </p>
+
+            </div>
+
+          `;
+        }
+      }
+
+      /* =====================================================
+         UPDATE PROPERTY INFORMATION
+      ===================================================== */
+
+      function updateSelectedPropertyInfo(propertyId) {
+        const property = ownerProperties.find(function (item) {
+          return String(item.id) === String(propertyId);
+        });
+
+        const propertyName =
+          property && property.propertyName
+            ? property.propertyName
+            : "Selected Property";
+
+        selectedPropertyInfo.innerHTML = `
+
+          <strong>
+            🏢 Property:
+          </strong>
+
+          ${escapeHTML(propertyName)}
+
+        `;
+
+        selectedPropertyInfo.style.display = "block";
+      }
+
+      /* =====================================================
+         UPDATE SUMMARY
+      ===================================================== */
+
+      function updateSummary(complaints) {
+        totalComplaints.textContent = complaints.length;
+
+        let pending = 0;
+
+        let resolved = 0;
+
+        complaints.forEach(function (complaint) {
+          const status = String(complaint.status || "").toLowerCase();
+
+          if (status === "pending") {
+            pending++;
+          }
+
+          if (status === "resolved") {
+            resolved++;
+          }
+        });
+
+        pendingComplaints.textContent = pending;
+
+        resolvedComplaints.textContent = resolved;
+      }
+
+      /* =====================================================
+         RESET SUMMARY
+      ===================================================== */
+
+      function resetSummary() {
+        totalComplaints.textContent = "0";
+
+        pendingComplaints.textContent = "0";
+
+        resolvedComplaints.textContent = "0";
+      }
+
+      /* =====================================================
+         DISPLAY COMPLAINTS
+      ===================================================== */
+
+      function displayComplaints(complaints) {
+        if (!complaints || complaints.length === 0) {
+          complaintList.innerHTML = `
+
+            <div class="empty-message">
+
+              <div class="icon">
+                ✅
+              </div>
+
+              <h3>
+                No Complaints
+              </h3>
+
+              <p>
+                There are no tenant complaints for this property.
+              </p>
+
+            </div>
+
+          `;
+
+          return;
+        }
+
+        complaintList.innerHTML = "";
+
+        complaints.forEach(function (complaint) {
+          const card = document.createElement("div");
+
+          card.className = "complaint-card";
+
+          const status = complaint.status || "Pending";
+
+          const statusClass = getStatusClass(status);
+
+          const category = complaint.category || "Other";
+
+          const title = complaint.title || "Tenant Complaint";
+
+          const description =
+            complaint.description || "No description provided.";
+
+          const complaintDate = complaint.complaintDate || "-";
+
+          const resolvedDate = complaint.resolvedDate || "-";
+
+          card.innerHTML = `
+
+              <div class="complaint-header">
+
+                <div>
+
+                  <h3>
+                    🛠️
+                    ${escapeHTML(title)}
+                  </h3>
+
+                  <div class="complaint-date">
+
+                    Complaint Date:
+                    ${escapeHTML(complaintDate)}
+
+                  </div>
+
+                </div>
+
+
+                <span
+                  class="status-badge ${statusClass}"
+                >
+                  ${escapeHTML(status)}
+                </span>
+
+              </div>
+
+
+              <div class="complaint-details">
+
+                <div class="complaint-detail">
+
+                  <span class="complaint-label">
+                    Complaint ID
+                  </span>
+
+                  <span class="complaint-value">
+                    #${escapeHTML(complaint.id || "-")}
+                  </span>
+
+                </div>
+
+
+                <div class="complaint-detail">
+
+                  <span class="complaint-label">
+                    Category
+                  </span>
+
+                  <span class="complaint-value">
+
+                    <span class="category-badge">
+
+                      ${escapeHTML(category)}
+
+                    </span>
+
+                  </span>
+
+                </div>
+
+
+                <div class="complaint-detail">
+
+                  <span class="complaint-label">
+                    Status
+                  </span>
+
+                  <span class="complaint-value">
+                    ${escapeHTML(status)}
+                  </span>
+
+                </div>
+
+
+                <div class="complaint-detail">
+
+                  <span class="complaint-label">
+                    Resolved Date
+                  </span>
+
+                  <span class="complaint-value">
+                    ${escapeHTML(resolvedDate)}
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <div class="complaint-description">
+
+                <strong>
+                  Description
+                </strong>
+
+                ${escapeHTML(description)}
+
+              </div>
+
+
+              <button
+                class="delete-btn"
+                onclick="deleteComplaint(${complaint.id})"
+              >
+                🗑️ Delete Complaint
+              </button>
+
+            `;
+
+          complaintList.appendChild(card);
+        });
+      }
+
+      /* =====================================================
+         STATUS CLASS
+      ===================================================== */
+
+      function getStatusClass(status) {
+        const value = String(status || "").toLowerCase();
+
+        if (value === "pending") {
+          return "status-pending";
+        }
+
+        if (value === "in progress" || value === "in_progress") {
+          return "status-progress";
+        }
+
+        if (value === "resolved") {
+          return "status-resolved";
+        }
+
+        return "status-unknown";
+      }
+
+      /* =====================================================
+         DELETE COMPLAINT
+      ===================================================== */
+
+      async function deleteComplaint(id) {
+        const confirmed = confirm(
+          "Are you sure you want to delete this complaint?",
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/complaints/${id}`, {
+            method: "DELETE",
+          });
+
+          const responseText = await response.text();
+
+          if (!response.ok) {
+            throw new Error(responseText || "Failed to delete complaint.");
+          }
+
+          alert("Complaint deleted successfully.");
+
+          const propertyId = propertySelect.value;
+
+          if (propertyId) {
+            await loadComplaints(propertyId);
+          }
+        } catch (error) {
+          console.error("Delete complaint error:", error);
+
+          alert("Unable to delete complaint.\n\n" + error.message);
+        }
+      }
+
+      /* =====================================================
+         ESCAPE HTML
+      ===================================================== */
+
+      function escapeHTML(value) {
+        if (value === null || value === undefined) {
+          return "";
+        }
+
+        return String(value)
+          .replace(/&/g, "&amp;")
+
+          .replace(/</g, "&lt;")
+
+          .replace(/>/g, "&gt;")
+
+          .replace(/"/g, "&quot;")
+
+          .replace(/'/g, "&#039;");
+      }
+
+      /* =====================================================
+         LOGOUT
+      ===================================================== */
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("owner");
+
+          window.location.href = "../login.html";
+        });
+    </script>
+  </body>
+</html>

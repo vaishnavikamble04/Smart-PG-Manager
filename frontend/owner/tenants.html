@@ -1,0 +1,2066 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Tenants - Smart PG Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+      }
+
+      /* ================================
+         SIDEBAR
+      ================================= */
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 240px;
+        height: 100vh;
+        background: linear-gradient(180deg, #0f172a, #1e293b);
+        color: white;
+        padding: 25px 15px;
+        z-index: 100;
+      }
+
+      .sidebar h2 {
+        text-align: center;
+        margin: 0;
+        font-size: 25px;
+      }
+
+      .sidebar-subtitle {
+        text-align: center;
+        color: #94a3b8;
+        margin: 7px 0 30px;
+      }
+
+      .sidebar nav a {
+        display: block;
+        text-decoration: none;
+        color: #cbd5e1;
+        padding: 13px 15px;
+        border-radius: 9px;
+        margin-bottom: 6px;
+        transition: 0.2s;
+      }
+
+      .sidebar nav a:hover,
+      .sidebar nav a.active {
+        background: #2563eb;
+        color: white;
+      }
+
+      .logout-btn {
+        width: 100%;
+        margin-top: 25px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #ef4444;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .logout-btn:hover {
+        background: #dc2626;
+      }
+
+      /* ================================
+         MAIN
+      ================================= */
+
+      .main-content {
+        margin-left: 240px;
+        padding: 30px;
+        min-height: 100vh;
+      }
+
+      /* ================================
+         TOPBAR
+      ================================= */
+
+      .topbar {
+        background: white;
+        padding: 24px 28px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 25px;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .topbar h1 {
+        margin: 0 0 6px;
+        color: #172554;
+        font-size: 30px;
+      }
+
+      .topbar p {
+        margin: 0;
+        color: #64748b;
+      }
+
+      .owner-info {
+        font-weight: bold;
+        color: #2563eb;
+        background: #eff6ff;
+        padding: 12px 18px;
+        border-radius: 12px;
+      }
+
+      /* ================================
+         STATISTICS
+      ================================= */
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+      }
+
+      .stat-icon {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+
+      .stat-card h3 {
+        margin: 0;
+        color: #64748b;
+        font-size: 14px;
+      }
+
+      .stat-number {
+        font-size: 28px;
+        font-weight: bold;
+        color: #172554;
+        margin-top: 6px;
+      }
+
+      /* ================================
+         PROPERTY SELECTION
+      ================================= */
+
+      .property-section {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 30px;
+      }
+
+      .property-section h2 {
+        margin: 0 0 6px;
+        color: #172554;
+      }
+
+      .property-section p {
+        margin: 0 0 18px;
+        color: #64748b;
+      }
+
+      .property-select {
+        width: 100%;
+        max-width: 600px;
+        padding: 14px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 15px;
+        background: white;
+        color: #1e293b;
+        cursor: pointer;
+      }
+
+      .property-select:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+
+      /* ================================
+         PROPERTY SUMMARY
+      ================================= */
+
+      .property-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .property-summary-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 17px;
+      }
+
+      .property-summary-card span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 7px;
+      }
+
+      .property-summary-card strong {
+        font-size: 24px;
+        color: #172554;
+      }
+
+      /* ================================
+         PROPERTY COUNT CARDS
+      ================================= */
+
+      .property-count-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .property-count-card {
+        border: 1px solid #dbeafe;
+        background: #eff6ff;
+        border-radius: 14px;
+        padding: 18px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .property-count-card:hover {
+        transform: translateY(-3px);
+        border-color: #2563eb;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+      }
+
+      .property-count-card.active {
+        border: 2px solid #2563eb;
+        background: #dbeafe;
+      }
+
+      .property-count-card h3 {
+        margin: 0 0 10px;
+        color: #172554;
+        font-size: 17px;
+      }
+
+      .property-count-number {
+        font-size: 30px;
+        font-weight: bold;
+        color: #2563eb;
+      }
+
+      .property-count-label {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      /* ================================
+         SECTION
+      ================================= */
+
+      .section {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 30px;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .section-header h2 {
+        margin: 0;
+        color: #172554;
+      }
+
+      .section-header p {
+        color: #64748b;
+        margin: 5px 0 0;
+      }
+
+      .refresh-btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .refresh-btn:hover {
+        background: #1d4ed8;
+      }
+
+      /* ================================
+         REQUEST CARD
+      ================================= */
+
+      .request-card {
+        border: 1px solid #fde68a;
+        background: #fffbeb;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 15px;
+      }
+
+      .request-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .request-top h3 {
+        margin: 0;
+        color: #172554;
+      }
+
+      .pending-badge {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .tenant-details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .detail {
+        background: white;
+        padding: 12px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .detail-label {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 4px;
+      }
+
+      .detail-value {
+        font-weight: bold;
+        color: #1e293b;
+        word-break: break-word;
+      }
+
+      /* ================================
+         VERIFICATION
+      ================================= */
+
+      .verified {
+        color: #166534;
+        background: #dcfce7;
+        padding: 5px 9px;
+        border-radius: 15px;
+        font-size: 12px;
+        display: inline-block;
+      }
+
+      .not-verified {
+        color: #991b1b;
+        background: #fee2e2;
+        padding: 5px 9px;
+        border-radius: 15px;
+        font-size: 12px;
+        display: inline-block;
+      }
+
+      /* ================================
+         ACTIONS
+      ================================= */
+
+      .request-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .accept-btn,
+      .reject-btn {
+        padding: 11px 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        color: white;
+        font-weight: bold;
+      }
+
+      .accept-btn {
+        background: #16a34a;
+      }
+
+      .accept-btn:hover {
+        background: #15803d;
+      }
+
+      .reject-btn {
+        background: #dc2626;
+      }
+
+      .reject-btn:hover {
+        background: #b91c1c;
+      }
+
+      /* ================================
+         TABLE
+      ================================= */
+
+      .table-container {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        background: #f1f5f9;
+        color: #334155;
+        text-align: left;
+        padding: 14px;
+        font-size: 13px;
+      }
+
+      td {
+        padding: 14px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+      }
+
+      tr:hover {
+        background: #f8fafc;
+      }
+
+      .status-approved {
+        background: #dcfce7;
+        color: #166534;
+        padding: 6px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      /* ================================
+         EMPTY MESSAGE
+      ================================= */
+
+      .empty-message {
+        text-align: center;
+        padding: 40px 20px;
+        color: #64748b;
+      }
+
+      .empty-message .icon {
+        font-size: 45px;
+        margin-bottom: 10px;
+      }
+
+      .empty-message h3 {
+        color: #334155;
+        margin: 5px 0;
+      }
+
+      /* ================================
+         MODAL
+      ================================= */
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.65);
+
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        width: 100%;
+        max-width: 550px;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 18px;
+        padding: 28px;
+        position: relative;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+
+      .close-modal {
+        position: absolute;
+        right: 18px;
+        top: 15px;
+        width: 35px;
+        height: 35px;
+        border: none;
+        border-radius: 50%;
+        background: #e2e8f0;
+        color: #334155;
+        font-size: 20px;
+        cursor: pointer;
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: #172554;
+      }
+
+      .modal-content p {
+        color: #64748b;
+      }
+
+      .room-list {
+        margin-top: 20px;
+      }
+
+      .room-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        padding: 15px;
+        margin-bottom: 10px;
+
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .room-option:hover {
+        border-color: #2563eb;
+        background: #eff6ff;
+      }
+
+      .room-info strong {
+        display: block;
+        color: #172554;
+        margin-bottom: 4px;
+      }
+
+      .room-info span {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .room-available {
+        color: #166534;
+        background: #dcfce7;
+        padding: 6px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .no-rooms {
+        text-align: center;
+        padding: 25px;
+        color: #dc2626;
+        background: #fef2f2;
+        border-radius: 10px;
+      }
+
+      /* ================================
+         RESPONSIVE
+      ================================= */
+
+      @media (max-width: 1000px) {
+        .stats,
+        .property-summary {
+          grid-template-columns: 1fr;
+        }
+
+        .tenant-details {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 800px) {
+        .sidebar {
+          position: relative;
+          width: 100%;
+          height: auto;
+        }
+
+        .main-content {
+          margin-left: 0;
+          padding: 15px;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+
+        .tenant-details {
+          grid-template-columns: 1fr;
+        }
+
+        .request-actions {
+          flex-direction: column;
+        }
+
+        .accept-btn,
+        .reject-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ==========================================
+         SIDEBAR
+    =========================================== -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Owner Panel</p>
+
+      <nav>
+        <a href="dashboard.html">📊 Dashboard</a>
+
+        <a href="property.html">🏠 Properties</a>
+
+        <a href="rooms.html">🛏️ Rooms & Beds</a>
+
+        <a href="tenants.html" class="active">👤 Tenants</a>
+
+        <a href="payments.html">💰 Payments</a>
+
+        <a href="expenses.html">💸 Expenses</a>
+
+        <a href="complaints.html">🛠️ Complaints & Maintenance</a>
+
+        <a href="visitors.html">👥 Visitors</a>
+
+        <a href="notices.html">📢 Notices & Food</a>
+
+        <a href="documents.html">📄 Documents & Receipts</a>
+
+        <a href="reports.html">📊 Reports</a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- ==========================================
+         MAIN CONTENT
+    =========================================== -->
+
+    <main class="main-content">
+      <!-- TOPBAR -->
+
+      <header class="topbar">
+        <div>
+          <h1>👥 Tenant Management</h1>
+
+          <p>
+            Manage tenants property-wise, join requests and room allocation.
+          </p>
+        </div>
+
+        <div class="owner-info">
+          Welcome,
+          <span id="ownerName">Owner</span>
+        </div>
+      </header>
+
+      <!-- ==========================================
+           STATISTICS
+      =========================================== -->
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+
+          <h3>Total Tenants</h3>
+
+          <div class="stat-number" id="totalTenants">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">⏳</div>
+
+          <h3>Pending Requests</h3>
+
+          <div class="stat-number" id="pendingRequests">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">🏠</div>
+
+          <h3>Properties With Tenants</h3>
+
+          <div class="stat-number" id="propertiesWithTenants">0</div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           PROPERTY SELECTION
+      =========================================== -->
+
+      <section class="property-section">
+        <h2>🏠 Tenants by Property</h2>
+
+        <p>
+          Select a property to see how many tenants are staying there and view
+          their information.
+        </p>
+
+        <select
+          id="propertySelect"
+          class="property-select"
+          onchange="selectProperty(this.value)"
+        >
+          <option value="">Loading properties...</option>
+        </select>
+
+        <!-- PROPERTY SUMMARY -->
+
+        <div
+          id="propertySummary"
+          class="property-summary"
+          style="display: none"
+        >
+          <div class="property-summary-card">
+            <span>Selected Property</span>
+
+            <strong id="selectedPropertyName">-</strong>
+          </div>
+
+          <div class="property-summary-card">
+            <span>Total Tenants</span>
+
+            <strong id="selectedPropertyTenantCount">0</strong>
+          </div>
+
+          <div class="property-summary-card">
+            <span>Approved Tenants</span>
+
+            <strong id="selectedPropertyApprovedCount">0</strong>
+          </div>
+        </div>
+
+        <!-- PROPERTY COUNT CARDS -->
+
+        <div id="propertyCountList" class="property-count-list">
+          <div class="empty-message">Loading properties...</div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           JOIN REQUESTS
+      =========================================== -->
+
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>🔔 Join Requests</h2>
+
+            <p>Tenants waiting for your approval.</p>
+          </div>
+
+          <button class="refresh-btn" onclick="loadTenantData()">
+            🔄 Refresh
+          </button>
+        </div>
+
+        <div id="requestsContainer">
+          <div class="empty-message">
+            <div class="icon">⏳</div>
+
+            <h3>Loading requests...</h3>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           CURRENT TENANTS
+      =========================================== -->
+
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>
+              👥 Current Tenants
+              <span id="currentPropertyTitle"></span>
+            </h2>
+
+            <p>Tenants currently staying in the selected PG property.</p>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+
+                <th>Email</th>
+
+                <th>Phone</th>
+
+                <th>Room</th>
+
+                <th>Property</th>
+
+                <th>Police Verification</th>
+
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody id="tenantsTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 30px">
+                  Select a property to view tenants.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         ROOM ALLOCATION MODAL
+    =========================================== -->
+
+    <div id="roomModal" class="modal">
+      <div class="modal-content">
+        <button class="close-modal" onclick="closeRoomModal()">×</button>
+
+        <h2>🛏️ Allocate Room</h2>
+
+        <p>
+          Select a room for
+          <strong id="requestTenantName">Tenant</strong>
+        </p>
+
+        <div id="roomList" class="room-list">Loading rooms...</div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         APP.JS
+    =========================================== -->
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      /* =====================================================
+         CHECK OWNER LOGIN
+      ===================================================== */
+
+      const owner = getOwner();
+
+      if (!owner || !owner.id) {
+        alert("Owner login information not found. Please login again.");
+
+        window.location.href = "../login.html";
+      }
+
+      /* =====================================================
+         OWNER NAME
+      ===================================================== */
+
+      document.getElementById("ownerName").textContent =
+        owner.name || owner.email || "Owner";
+
+      /* =====================================================
+         VARIABLES
+      ===================================================== */
+
+      let currentTenantRequest = null;
+
+      let ownerProperties = [];
+
+      let propertyTenantData = {};
+
+      let currentPropertyId = null;
+
+      /* =====================================================
+         PAGE LOAD
+      ===================================================== */
+
+      loadTenantData();
+
+      /* =====================================================
+         LOAD TENANT DATA
+      ===================================================== */
+
+      async function loadTenantData() {
+        try {
+          /* -----------------------------------------------
+             LOAD OWNER PROPERTIES
+          ------------------------------------------------ */
+
+          const propertyResponse = await fetch(
+            `${API_URL}/properties/owner/${owner.id}`,
+          );
+
+          if (!propertyResponse.ok) {
+            const errorText = await propertyResponse.text();
+
+            throw new Error(errorText || "Unable to load owner properties.");
+          }
+
+          ownerProperties = await propertyResponse.json();
+
+          if (!Array.isArray(ownerProperties) || ownerProperties.length === 0) {
+            showNoProperty();
+
+            return;
+          }
+
+          console.log("Owner Properties:", ownerProperties);
+
+          /* -----------------------------------------------
+             LOAD PROPERTY-WISE TENANTS
+          ------------------------------------------------ */
+
+          await loadAllPropertyTenants();
+
+          /* -----------------------------------------------
+             DISPLAY PROPERTY SELECTOR
+          ------------------------------------------------ */
+
+          displayPropertySelector();
+
+          /* -----------------------------------------------
+             LOAD JOIN REQUESTS
+          ------------------------------------------------ */
+
+          await loadJoinRequests();
+        } catch (error) {
+          console.error("Tenant page error:", error);
+
+          document.getElementById("requestsContainer").innerHTML = `
+
+            <div class="empty-message">
+
+              <div class="icon">
+                ❌
+              </div>
+
+              <h3>
+                Unable to load tenant data
+              </h3>
+
+              <p>
+                ${escapeHTML(error.message)}
+              </p>
+
+            </div>
+
+          `;
+        }
+      }
+
+      /* =====================================================
+         LOAD TENANTS FROM ALL PROPERTIES
+      ===================================================== */
+
+      async function loadAllPropertyTenants() {
+        propertyTenantData = {};
+
+        let totalApprovedTenants = 0;
+
+        let propertiesWithTenants = 0;
+
+        for (const property of ownerProperties) {
+          try {
+            const response = await fetch(
+              `${API_URL}/tenants/property/${property.id}`,
+            );
+
+            if (!response.ok) {
+              console.error(
+                "Unable to load tenants for property:",
+                property.id,
+              );
+
+              propertyTenantData[property.id] = [];
+
+              continue;
+            }
+
+            const tenants = await response.json();
+
+            const approvedTenants = Array.isArray(tenants)
+              ? tenants.filter(function (tenant) {
+                  return tenant.joinRequestStatus === "APPROVED";
+                })
+              : [];
+
+            propertyTenantData[property.id] = approvedTenants;
+
+            totalApprovedTenants += approvedTenants.length;
+
+            if (approvedTenants.length > 0) {
+              propertiesWithTenants++;
+            }
+          } catch (error) {
+            console.error("Property tenant loading error:", error);
+
+            propertyTenantData[property.id] = [];
+          }
+        }
+
+        document.getElementById("totalTenants").textContent =
+          totalApprovedTenants;
+
+        document.getElementById("propertiesWithTenants").textContent =
+          propertiesWithTenants;
+      }
+
+      /* =====================================================
+         PROPERTY SELECTOR
+      ===================================================== */
+
+      function displayPropertySelector() {
+        const select = document.getElementById("propertySelect");
+
+        const countList = document.getElementById("propertyCountList");
+
+        select.innerHTML = `
+          <option value="">
+            -- Select Property --
+          </option>
+        `;
+
+        countList.innerHTML = "";
+
+        ownerProperties.forEach(function (property) {
+          const propertyId = String(property.id);
+
+          const propertyName =
+            property.propertyName || property.name || "Property";
+
+          const tenants = propertyTenantData[property.id] || [];
+
+          /* SELECT OPTION */
+
+          const option = document.createElement("option");
+
+          option.value = propertyId;
+
+          option.textContent = `${propertyName} (${tenants.length} tenants)`;
+
+          select.appendChild(option);
+
+          /* PROPERTY COUNT CARD */
+
+          const card = document.createElement("div");
+
+          card.className = "property-count-card";
+
+          card.dataset.propertyId = propertyId;
+
+          card.innerHTML = `
+
+            <h3>
+              🏠 ${escapeHTML(propertyName)}
+            </h3>
+
+            <div class="property-count-number">
+              ${tenants.length}
+            </div>
+
+            <div class="property-count-label">
+              Tenant(s)
+            </div>
+
+          `;
+
+          card.addEventListener("click", function () {
+            select.value = propertyId;
+
+            selectProperty(propertyId);
+          });
+
+          countList.appendChild(card);
+        });
+
+        /* -----------------------------------------------
+           SELECT FIRST PROPERTY
+        ------------------------------------------------ */
+
+        if (ownerProperties.length > 0) {
+          const firstPropertyId = String(ownerProperties[0].id);
+
+          select.value = firstPropertyId;
+
+          selectProperty(firstPropertyId);
+        }
+      }
+
+      /* =====================================================
+         SELECT PROPERTY
+      ===================================================== */
+
+      function selectProperty(propertyId) {
+        if (!propertyId) {
+          currentPropertyId = null;
+
+          document.getElementById("propertySummary").style.display = "none";
+
+          document.getElementById("currentPropertyTitle").textContent = "";
+
+          document.getElementById("tenantsTableBody").innerHTML = `
+
+            <tr>
+
+              <td
+                colspan="7"
+                style="
+                  text-align:center;
+                  padding:30px;
+                "
+              >
+
+                Select a property to view tenants.
+
+              </td>
+
+            </tr>
+
+          `;
+
+          return;
+        }
+
+        currentPropertyId = Number(propertyId);
+
+        const property = ownerProperties.find(function (item) {
+          return Number(item.id) === currentPropertyId;
+        });
+
+        if (!property) {
+          return;
+        }
+
+        /* ACTIVE CARD */
+
+        document
+          .querySelectorAll(".property-count-card")
+          .forEach(function (card) {
+            card.classList.remove("active");
+
+            if (Number(card.dataset.propertyId) === currentPropertyId) {
+              card.classList.add("active");
+            }
+          });
+
+        const propertyName =
+          property.propertyName || property.name || "Property";
+
+        const tenants = propertyTenantData[currentPropertyId] || [];
+
+        /* SUMMARY */
+
+        document.getElementById("propertySummary").style.display = "grid";
+
+        document.getElementById("selectedPropertyName").textContent =
+          propertyName;
+
+        document.getElementById("selectedPropertyTenantCount").textContent =
+          tenants.length;
+
+        document.getElementById("selectedPropertyApprovedCount").textContent =
+          tenants.length;
+
+        document.getElementById("currentPropertyTitle").textContent =
+          ` - ${propertyName}`;
+
+        /* DISPLAY TENANTS */
+
+        displayCurrentTenants(tenants);
+      }
+
+      /* =====================================================
+         NO PROPERTY
+      ===================================================== */
+
+      function showNoProperty() {
+        document.getElementById("totalTenants").textContent = "0";
+
+        document.getElementById("pendingRequests").textContent = "0";
+
+        document.getElementById("propertiesWithTenants").textContent = "0";
+
+        document.getElementById("propertySelect").innerHTML = `
+          <option value="">
+            No properties found
+          </option>
+        `;
+
+        document.getElementById("propertyCountList").innerHTML = `
+
+          <div class="empty-message">
+
+            <div class="icon">
+              🏢
+            </div>
+
+            <h3>
+              No PG Property Found
+            </h3>
+
+            <p>
+              Please add a property before
+              managing tenants.
+            </p>
+
+          </div>
+
+        `;
+
+        document.getElementById("requestsContainer").innerHTML = `
+
+          <div class="empty-message">
+
+            <div class="icon">
+              🏢
+            </div>
+
+            <h3>
+              No PG Property Found
+            </h3>
+
+            <p>
+              Please add a property before
+              managing tenants.
+            </p>
+
+          </div>
+
+        `;
+
+        document.getElementById("tenantsTableBody").innerHTML = `
+
+          <tr>
+
+            <td
+              colspan="7"
+              style="
+                text-align:center;
+                padding:30px;
+              "
+            >
+
+              No property found.
+
+            </td>
+
+          </tr>
+
+        `;
+      }
+
+      /* =====================================================
+         DISPLAY CURRENT TENANTS
+      ===================================================== */
+
+      function displayCurrentTenants(tenants) {
+        const tableBody = document.getElementById("tenantsTableBody");
+
+        if (!Array.isArray(tenants) || tenants.length === 0) {
+          tableBody.innerHTML = `
+
+            <tr>
+
+              <td colspan="7">
+
+                <div class="empty-message">
+
+                  <div class="icon">
+                    👥
+                  </div>
+
+                  <h3>
+                    No tenants in this property
+                  </h3>
+
+                  <p>
+                    Approved tenants for this
+                    property will appear here.
+                  </p>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          `;
+
+          return;
+        }
+
+        tableBody.innerHTML = "";
+
+        tenants.forEach(function (tenant) {
+          const row = document.createElement("tr");
+
+          const roomNumber =
+            tenant.room && tenant.room.roomNumber
+              ? tenant.room.roomNumber
+              : "Not allocated";
+
+          const propertyName =
+            tenant.property && tenant.property.propertyName
+              ? tenant.property.propertyName
+              : getPropertyName(tenant.property?.id);
+
+          const policeStatus =
+            tenant.policeVerified === true
+              ? `
+                <span class="verified">
+                  ✓ Verified
+                </span>
+              `
+              : `
+                <span class="not-verified">
+                  ✕ Not Verified
+                </span>
+              `;
+
+          row.innerHTML = `
+
+            <td>
+              <strong>
+                ${escapeHTML(tenant.name || "-")}
+              </strong>
+            </td>
+
+            <td>
+              ${escapeHTML(tenant.email || "-")}
+            </td>
+
+            <td>
+              ${escapeHTML(tenant.phone || "-")}
+            </td>
+
+            <td>
+              🛏️
+              ${escapeHTML(roomNumber)}
+            </td>
+
+            <td>
+              🏠
+              ${escapeHTML(propertyName || "-")}
+            </td>
+
+            <td>
+              ${policeStatus}
+            </td>
+
+            <td>
+              <span class="status-approved">
+                APPROVED
+              </span>
+            </td>
+
+          `;
+
+          tableBody.appendChild(row);
+        });
+      }
+
+      /* =====================================================
+         GET PROPERTY NAME
+      ===================================================== */
+
+      function getPropertyName(propertyId) {
+        if (!propertyId) {
+          return "-";
+        }
+
+        const property = ownerProperties.find(function (item) {
+          return Number(item.id) === Number(propertyId);
+        });
+
+        if (!property) {
+          return "-";
+        }
+
+        return property.propertyName || property.name || "-";
+      }
+
+      /* =====================================================
+         LOAD JOIN REQUESTS
+      ===================================================== */
+
+      async function loadJoinRequests() {
+        try {
+          const response = await fetch(
+            `${API_URL}/tenants/join-requests/owner/${owner.id}`,
+          );
+
+          const responseText = await response.text();
+
+          if (!response.ok) {
+            throw new Error(responseText || "Unable to load join requests.");
+          }
+
+          let requests = [];
+
+          try {
+            requests = responseText ? JSON.parse(responseText) : [];
+          } catch (error) {
+            throw new Error("Invalid response received from server.");
+          }
+
+          if (!Array.isArray(requests)) {
+            requests = [];
+          }
+
+          console.log("Owner join requests:", requests);
+
+          document.getElementById("pendingRequests").textContent =
+            requests.length;
+
+          displayJoinRequests(requests);
+        } catch (error) {
+          console.error("Join request loading error:", error);
+
+          document.getElementById("pendingRequests").textContent = "0";
+
+          document.getElementById("requestsContainer").innerHTML = `
+
+            <div class="empty-message">
+
+              <div class="icon">
+                ❌
+              </div>
+
+              <h3>
+                Unable to load requests
+              </h3>
+
+              <p>
+                ${escapeHTML(error.message)}
+              </p>
+
+            </div>
+
+          `;
+        }
+      }
+
+      /* =====================================================
+         DISPLAY JOIN REQUESTS
+      ===================================================== */
+
+      function displayJoinRequests(requests) {
+        const container = document.getElementById("requestsContainer");
+
+        if (!requests || requests.length === 0) {
+          container.innerHTML = `
+
+            <div class="empty-message">
+
+              <div class="icon">
+                ✅
+              </div>
+
+              <h3>
+                No Pending Requests
+              </h3>
+
+              <p>
+                New tenant requests will
+                appear here.
+              </p>
+
+            </div>
+
+          `;
+
+          return;
+        }
+
+        container.innerHTML = "";
+
+        requests.forEach(function (tenant) {
+          const card = document.createElement("div");
+
+          card.className = "request-card";
+
+          const policeStatus =
+            tenant.policeVerified === true
+              ? `
+                  <span class="verified">
+                    ✓ Police Verified
+                  </span>
+                `
+              : `
+                  <span class="not-verified">
+                    ✕ Not Police Verified
+                  </span>
+                `;
+
+          const propertyName =
+            tenant.property && tenant.property.propertyName
+              ? tenant.property.propertyName
+              : "-";
+
+          card.innerHTML = `
+
+              <div class="request-top">
+
+                <h3>
+                  👤
+                  ${escapeHTML(tenant.name || "Tenant")}
+                </h3>
+
+                <span class="pending-badge">
+                  PENDING REQUEST
+                </span>
+
+              </div>
+
+              <div class="tenant-details">
+
+                <div class="detail">
+
+                  <span class="detail-label">
+                    Tenant ID
+                  </span>
+
+                  <span class="detail-value">
+                    ${tenant.id}
+                  </span>
+
+                </div>
+
+                <div class="detail">
+
+                  <span class="detail-label">
+                    Email
+                  </span>
+
+                  <span class="detail-value">
+                    ${escapeHTML(tenant.email || "-")}
+                  </span>
+
+                </div>
+
+                <div class="detail">
+
+                  <span class="detail-label">
+                    Phone
+                  </span>
+
+                  <span class="detail-value">
+                    ${escapeHTML(tenant.phone || "-")}
+                  </span>
+
+                </div>
+
+                <div class="detail">
+
+                  <span class="detail-label">
+                    Address
+                  </span>
+
+                  <span class="detail-value">
+                    ${escapeHTML(tenant.address || "-")}
+                  </span>
+
+                </div>
+
+                <div class="detail">
+
+                  <span class="detail-label">
+                    ID Proof
+                  </span>
+
+                  <span class="detail-value">
+                    ${escapeHTML(tenant.idProof || "-")}
+                  </span>
+
+                </div>
+
+                <div class="detail">
+
+                  <span class="detail-label">
+                    Police Verification
+                  </span>
+
+                  <span class="detail-value">
+                    ${policeStatus}
+                  </span>
+
+                </div>
+
+                <div class="detail">
+
+                  <span class="detail-label">
+                    Requested PG
+                  </span>
+
+                  <span class="detail-value">
+                    ${escapeHTML(propertyName)}
+                  </span>
+
+                </div>
+
+                <div class="detail">
+
+                  <span class="detail-label">
+                    Request Status
+                  </span>
+
+                  <span class="detail-value">
+                    ${escapeHTML(tenant.joinRequestStatus || "PENDING")}
+                  </span>
+
+                </div>
+
+              </div>
+
+              <div class="request-actions">
+
+                <button
+                  class="accept-btn"
+                  onclick="openRoomAllocation(${tenant.id})"
+                >
+                  ✓ Accept & Allocate Room
+                </button>
+
+                <button
+                  class="reject-btn"
+                  onclick="rejectRequest(${tenant.id})"
+                >
+                  ✕ Reject Request
+                </button>
+
+              </div>
+
+            `;
+
+          container.appendChild(card);
+        });
+      }
+
+      /* =====================================================
+         OPEN ROOM ALLOCATION
+         
+         IMPORTANT:
+         USE THE TENANT'S REQUESTED PROPERTY.
+      ===================================================== */
+
+      async function openRoomAllocation(tenantId) {
+        const tenant = await getTenantFromRequest(tenantId);
+
+        if (!tenant) {
+          alert("Tenant request not found.");
+
+          return;
+        }
+
+        currentTenantRequest = tenant;
+
+        document.getElementById("requestTenantName").textContent =
+          tenant.name || "Tenant";
+
+        const modal = document.getElementById("roomModal");
+
+        modal.classList.add("active");
+
+        const roomList = document.getElementById("roomList");
+
+        roomList.innerHTML = `
+
+          <div
+            style="
+              text-align:center;
+              padding:25px;
+              color:#64748b;
+            "
+          >
+            ⏳ Loading available rooms...
+          </div>
+
+        `;
+
+        try {
+          /* -----------------------------------------------
+             TENANT'S REQUESTED PROPERTY
+          ------------------------------------------------ */
+
+          if (!tenant.property || !tenant.property.id) {
+            throw new Error("The tenant has not selected a valid property.");
+          }
+
+          const propertyId = tenant.property.id;
+
+          console.log("Tenant ID:", tenant.id);
+
+          console.log("Tenant Name:", tenant.name);
+
+          console.log("Requested Property ID:", propertyId);
+
+          /* -----------------------------------------------
+             LOAD ROOMS
+          ------------------------------------------------ */
+
+          const response = await fetch(
+            `${API_URL}/rooms/property/${propertyId}`,
+          );
+
+          const responseText = await response.text();
+
+          if (!response.ok) {
+            throw new Error(responseText || "Unable to load rooms.");
+          }
+
+          let rooms = [];
+
+          try {
+            rooms = responseText ? JSON.parse(responseText) : [];
+          } catch {
+            throw new Error("Invalid room data received.");
+          }
+
+          displayRooms(rooms);
+        } catch (error) {
+          console.error("Room loading error:", error);
+
+          roomList.innerHTML = `
+
+            <div class="no-rooms">
+
+              ❌ Unable to load rooms.
+
+              <br><br>
+
+              ${escapeHTML(error.message)}
+
+            </div>
+
+          `;
+        }
+      }
+
+      /* =====================================================
+         GET TENANT
+      ===================================================== */
+
+      async function getTenantFromRequest(tenantId) {
+        try {
+          const response = await fetch(`${API_URL}/tenants/${tenantId}`);
+
+          if (!response.ok) {
+            console.error("Tenant API returned:", response.status);
+
+            return null;
+          }
+
+          return await response.json();
+        } catch (error) {
+          console.error("Get tenant error:", error);
+
+          return null;
+        }
+      }
+
+      /* =====================================================
+         DISPLAY ROOMS
+      ===================================================== */
+
+      function displayRooms(rooms) {
+        const roomList = document.getElementById("roomList");
+
+        if (!Array.isArray(rooms)) {
+          rooms = [];
+        }
+
+        const availableRooms = rooms.filter(function (room) {
+          return room.availableBeds != null && room.availableBeds > 0;
+        });
+
+        if (availableRooms.length === 0) {
+          roomList.innerHTML = `
+
+            <div class="no-rooms">
+
+              🛏️ No rooms with available beds.
+
+              <br><br>
+
+              Please add a room or free
+              a bed before approving
+              this tenant.
+
+            </div>
+
+          `;
+
+          return;
+        }
+
+        roomList.innerHTML = "";
+
+        availableRooms.forEach(function (room) {
+          const option = document.createElement("div");
+
+          option.className = "room-option";
+
+          const roomNumber =
+            room.roomNumber || room.roomNo || room.number || "Room";
+
+          const totalBeds = room.totalBeds || 0;
+
+          const availableBeds = room.availableBeds || 0;
+
+          option.innerHTML = `
+
+              <div class="room-info">
+
+                <strong>
+                  🛏️ Room
+                  ${escapeHTML(roomNumber)}
+                </strong>
+
+                <span>
+
+                  Total Beds:
+                  ${totalBeds}
+
+                  &nbsp; | &nbsp;
+
+                  Available:
+                  ${availableBeds}
+
+                </span>
+
+              </div>
+
+              <span class="room-available">
+
+                ${availableBeds}
+                bed(s) available
+
+              </span>
+
+            `;
+
+          option.addEventListener("click", function () {
+            allocateRoom(room.id);
+          });
+
+          roomList.appendChild(option);
+        });
+      }
+
+      /* =====================================================
+         ALLOCATE ROOM
+      ===================================================== */
+
+      async function allocateRoom(roomId) {
+        if (!currentTenantRequest) {
+          alert("Tenant request not found.");
+
+          return;
+        }
+
+        const tenantName = currentTenantRequest.name || "this tenant";
+
+        const confirmed = confirm(
+          "Accept " + tenantName + " and allocate this room?",
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_URL}/tenants/${currentTenantRequest.id}/join/approve/${roomId}`,
+            {
+              method: "PUT",
+
+              headers: {
+                "Content-Type": "application/json",
+              },
+            },
+          );
+
+          const responseText = await response.text();
+
+          if (!response.ok) {
+            throw new Error(responseText || "Unable to approve tenant.");
+          }
+
+          alert(
+            "✅ Approval OTP sent successfully!\n\n" +
+              "The tenant must enter the OTP sent to their registered email.\n" +
+              "The tenant will be approved and the bed will be allocated only after OTP verification.",
+          );
+
+          closeRoomModal();
+
+          currentTenantRequest = null;
+
+          await loadTenantData();
+        } catch (error) {
+          console.error("Approve tenant error:", error);
+
+          alert("Unable to approve tenant.\n\n" + error.message);
+        }
+      }
+
+      /* =====================================================
+         REJECT REQUEST
+      ===================================================== */
+
+      async function rejectRequest(tenantId) {
+        const confirmed = confirm(
+          "Are you sure you want to reject this tenant's join request?",
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_URL}/tenants/${tenantId}/join/reject`,
+            {
+              method: "PUT",
+
+              headers: {
+                "Content-Type": "application/json",
+              },
+            },
+          );
+
+          const responseText = await response.text();
+
+          if (!response.ok) {
+            throw new Error(responseText || "Unable to reject request.");
+          }
+
+          alert("Tenant join request rejected.");
+
+          await loadTenantData();
+        } catch (error) {
+          console.error("Reject request error:", error);
+
+          alert("Unable to reject request.\n\n" + error.message);
+        }
+      }
+
+      /* =====================================================
+         CLOSE ROOM MODAL
+      ===================================================== */
+
+      function closeRoomModal() {
+        document.getElementById("roomModal").classList.remove("active");
+
+        currentTenantRequest = null;
+      }
+
+      /* =====================================================
+         CLOSE MODAL OUTSIDE
+      ===================================================== */
+
+      document
+        .getElementById("roomModal")
+        .addEventListener("click", function (event) {
+          if (event.target === this) {
+            closeRoomModal();
+          }
+        });
+
+      /* =====================================================
+         ESCAPE HTML
+      ===================================================== */
+
+      function escapeHTML(value) {
+        if (value === null || value === undefined) {
+          return "";
+        }
+
+        return String(value)
+          .replace(/&/g, "&amp;")
+
+          .replace(/</g, "&lt;")
+
+          .replace(/>/g, "&gt;")
+
+          .replace(/"/g, "&quot;")
+
+          .replace(/'/g, "&#039;");
+      }
+
+      /* =====================================================
+         LOGOUT
+      ===================================================== */
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("owner");
+
+          window.location.href = "../index.html";
+        });
+    </script>
+  </body>
+</html>

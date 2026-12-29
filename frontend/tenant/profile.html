@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile - Smart PG Manager</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+      <p class="sidebar-subtitle">Tenant Panel</p>
+
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="rent.html">My Rent</a>
+        <a href="complaints.html">Complaints</a>
+        <a href="profile.html" class="active">My Profile</a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>My Profile</h1>
+          <p>View your personal and PG information</p>
+        </div>
+
+        <div class="owner-info">
+          <span id="headerName">Tenant</span>
+        </div>
+      </header>
+
+      <section class="form-section">
+        <h2>Personal Information</h2>
+
+        <div class="profile-grid">
+          <div class="profile-item">
+            <span>Name</span>
+            <strong id="name">-</strong>
+          </div>
+
+          <div class="profile-item">
+            <span>Email</span>
+            <strong id="email">-</strong>
+          </div>
+
+          <div class="profile-item">
+            <span>Phone</span>
+            <strong id="phone">-</strong>
+          </div>
+
+          <div class="profile-item">
+            <span>Tenant ID</span>
+            <strong id="tenantId">-</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>PG Information</h2>
+
+        <div class="profile-grid">
+          <div class="profile-item">
+            <span>Property</span>
+            <strong id="propertyName">-</strong>
+          </div>
+
+          <div class="profile-item">
+            <span>Room</span>
+            <strong id="room">-</strong>
+          </div>
+
+          <div class="profile-item">
+            <span>Monthly Rent</span>
+            <strong id="rent">₹0</strong>
+          </div>
+
+          <div class="profile-item">
+            <span>Rent Period</span>
+            <strong id="period">-</strong>
+          </div>
+
+          <div class="profile-item">
+            <span>Joining Date</span>
+            <strong id="joiningDate">-</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      const tenant = JSON.parse(localStorage.getItem("tenant"));
+
+      if (!tenant) {
+        window.location.href = "../login.html";
+      } else {
+        document.getElementById("headerName").textContent =
+          tenant.name || tenant.email || "Tenant";
+
+        document.getElementById("name").textContent = tenant.name || "-";
+
+        document.getElementById("email").textContent = tenant.email || "-";
+
+        document.getElementById("phone").textContent = tenant.phone || "-";
+
+        document.getElementById("tenantId").textContent = tenant.id || "-";
+
+        document.getElementById("propertyName").textContent =
+          tenant.propertyName || tenant.propertyId || "-";
+
+        document.getElementById("room").textContent =
+          tenant.roomNumber || tenant.roomId || "-";
+
+        document.getElementById("rent").textContent =
+          "₹" + (tenant.rentAmount || 0);
+
+        document.getElementById("period").textContent =
+          tenant.rentPeriod || "-";
+
+        document.getElementById("joiningDate").textContent =
+          tenant.joiningDate || "-";
+      }
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("tenant");
+
+          window.location.href = "../login.html";
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Notices - Smart PG Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+      }
+
+      /* =====================================================
+           SIDEBAR
+        ===================================================== */
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+
+        width: 240px;
+        height: 100vh;
+
+        background: linear-gradient(180deg, #0f172a, #1e293b);
+
+        color: white;
+
+        padding: 25px 15px;
+
+        z-index: 100;
+      }
+
+      .sidebar h2 {
+        text-align: center;
+
+        margin: 0;
+
+        font-size: 25px;
+      }
+
+      .sidebar-subtitle {
+        text-align: center;
+
+        color: #94a3b8;
+
+        margin: 7px 0 30px;
+      }
+
+      .sidebar nav a {
+        display: block;
+
+        text-decoration: none;
+
+        color: #cbd5e1;
+
+        padding: 13px 15px;
+
+        border-radius: 9px;
+
+        margin-bottom: 6px;
+
+        transition: 0.2s;
+      }
+
+      .sidebar nav a:hover,
+      .sidebar nav a.active {
+        background: #2563eb;
+
+        color: white;
+      }
+
+      .logout-btn {
+        width: 100%;
+
+        margin-top: 25px;
+
+        padding: 12px;
+
+        border: none;
+
+        border-radius: 8px;
+
+        background: #ef4444;
+
+        color: white;
+
+        cursor: pointer;
+
+        font-weight: bold;
+      }
+
+      .logout-btn:hover {
+        background: #dc2626;
+      }
+
+      /* =====================================================
+           MAIN CONTENT
+        ===================================================== */
+
+      .main-content {
+        margin-left: 240px;
+
+        padding: 30px;
+
+        min-height: 100vh;
+      }
+
+      /* =====================================================
+           TOPBAR
+        ===================================================== */
+
+      .topbar {
+        background: white;
+
+        padding: 24px 28px;
+
+        border-radius: 18px;
+
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+
+        margin-bottom: 25px;
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+      }
+
+      .topbar h1 {
+        margin: 0 0 6px;
+
+        color: #172554;
+
+        font-size: 30px;
+      }
+
+      .topbar p {
+        margin: 0;
+
+        color: #64748b;
+      }
+
+      .tenant-info {
+        font-weight: bold;
+
+        color: #2563eb;
+
+        background: #eff6ff;
+
+        padding: 12px 18px;
+
+        border-radius: 12px;
+      }
+
+      /* =====================================================
+           NOTICE HEADER
+        ===================================================== */
+
+      .notice-header {
+        background: linear-gradient(135deg, #2563eb, #0891b2);
+
+        color: white;
+
+        padding: 30px;
+
+        border-radius: 20px;
+
+        margin-bottom: 25px;
+
+        box-shadow: 0 10px 30px rgba(37, 99, 235, 0.18);
+      }
+
+      .notice-header h2 {
+        margin: 0 0 8px;
+
+        font-size: 25px;
+      }
+
+      .notice-header p {
+        margin: 0;
+
+        opacity: 0.9;
+      }
+
+      /* =====================================================
+           NOTICE COUNT
+        ===================================================== */
+
+      .notice-title-row {
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-bottom: 20px;
+      }
+
+      .notice-title-row h2 {
+        margin: 0;
+
+        color: #172554;
+      }
+
+      .notice-count {
+        background: #eff6ff;
+
+        color: #2563eb;
+
+        padding: 8px 14px;
+
+        border-radius: 20px;
+
+        font-size: 13px;
+
+        font-weight: bold;
+      }
+
+      /* =====================================================
+           NOTICE CONTAINER
+        ===================================================== */
+
+      .notice-container {
+        display: grid;
+
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+
+        gap: 22px;
+      }
+
+      /* =====================================================
+           NOTICE CARD
+        ===================================================== */
+
+      .notice-card {
+        background: white;
+
+        border-radius: 18px;
+
+        padding: 22px;
+
+        border: 1px solid #e2e8f0;
+
+        box-shadow: 0 7px 25px rgba(15, 23, 42, 0.07);
+
+        transition: 0.25s;
+      }
+
+      .notice-card:hover {
+        transform: translateY(-4px);
+
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      }
+
+      /* =====================================================
+           NOTICE TOP
+        ===================================================== */
+
+      .notice-top {
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: flex-start;
+
+        gap: 12px;
+
+        margin-bottom: 15px;
+      }
+
+      .notice-icon {
+        width: 48px;
+
+        height: 48px;
+
+        border-radius: 12px;
+
+        background: #eff6ff;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        font-size: 24px;
+
+        flex-shrink: 0;
+      }
+
+      .notice-type {
+        padding: 6px 10px;
+
+        border-radius: 15px;
+
+        background: #f1f5f9;
+
+        color: #475569;
+
+        font-size: 11px;
+
+        font-weight: bold;
+
+        text-transform: uppercase;
+      }
+
+      /* =====================================================
+           NOTICE TITLE
+        ===================================================== */
+
+      .notice-card h3 {
+        margin: 0 0 10px;
+
+        color: #172554;
+
+        font-size: 20px;
+      }
+
+      /* =====================================================
+           DESCRIPTION
+        ===================================================== */
+
+      .notice-description {
+        color: #475569;
+
+        line-height: 1.6;
+
+        font-size: 14px;
+
+        margin-bottom: 18px;
+
+        white-space: pre-wrap;
+      }
+
+      /* =====================================================
+           NOTICE DATE
+        ===================================================== */
+
+      .notice-date {
+        background: #f8fafc;
+
+        padding: 11px;
+
+        border-radius: 9px;
+
+        color: #64748b;
+
+        font-size: 13px;
+
+        margin-bottom: 12px;
+      }
+
+      /* =====================================================
+           FOOD SCHEDULE
+        ===================================================== */
+
+      .food-schedule {
+        background: #ecfdf5;
+
+        border-left: 4px solid #16a34a;
+
+        padding: 13px;
+
+        border-radius: 9px;
+
+        margin-top: 12px;
+
+        color: #166534;
+
+        font-size: 14px;
+
+        line-height: 1.5;
+      }
+
+      .food-title {
+        font-weight: bold;
+
+        margin-bottom: 5px;
+      }
+
+      /* =====================================================
+           PROPERTY
+        ===================================================== */
+
+      .property-info {
+        margin-top: 15px;
+
+        padding-top: 15px;
+
+        border-top: 1px solid #e2e8f0;
+
+        color: #64748b;
+
+        font-size: 13px;
+      }
+
+      /* =====================================================
+           MESSAGE
+        ===================================================== */
+
+      .message {
+        grid-column: 1 / -1;
+
+        text-align: center;
+
+        padding: 50px 20px;
+
+        background: white;
+
+        border-radius: 18px;
+
+        color: #64748b;
+
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+      }
+
+      .message-icon {
+        font-size: 55px;
+
+        margin-bottom: 10px;
+      }
+
+      .message h3 {
+        margin: 0 0 8px;
+
+        color: #334155;
+      }
+
+      .error-message {
+        color: #dc2626 !important;
+      }
+
+      /* =====================================================
+           LOADING
+        ===================================================== */
+
+      .loading {
+        text-align: center;
+
+        padding: 50px;
+
+        background: white;
+
+        border-radius: 18px;
+
+        color: #64748b;
+      }
+
+      .loading-icon {
+        font-size: 40px;
+
+        margin-bottom: 10px;
+      }
+
+      /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+      @media (max-width: 800px) {
+        .sidebar {
+          position: relative;
+
+          width: 100%;
+
+          height: auto;
+        }
+
+        .main-content {
+          margin-left: 0;
+
+          padding: 15px;
+        }
+
+        .topbar {
+          flex-direction: column;
+
+          align-items: flex-start;
+
+          gap: 15px;
+        }
+
+        .notice-container {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- =========================================================
+     SIDEBAR
+========================================================= -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Tenant Panel</p>
+
+      <nav>
+        <a href="dashboard.html"> 🏠 Dashboard </a>
+
+        <a href="payments.html"> 💰 Payments </a>
+
+        <a href="expenses.html"> 💸 Expenses </a>
+
+        <a href="complaints.html"> 🛠 Complaints & Maintenance </a>
+
+        <a href="notices.html" class="active"> 📢 Notices </a>
+
+        <a href="documents.html"> 📄 Documents & Receipts </a>
+
+        <a href="reports.html"> 📊 Reports </a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- =========================================================
+     MAIN CONTENT
+========================================================= -->
+
+    <main class="main-content">
+      <!-- =====================================================
+         TOPBAR
+    ===================================================== -->
+
+      <header class="topbar">
+        <div>
+          <h1>Notices 📢</h1>
+
+          <p>View important notices sent by your PG owner.</p>
+        </div>
+
+        <div class="tenant-info">
+          Welcome,
+
+          <span id="tenantName"> Tenant </span>
+        </div>
+      </header>
+
+      <!-- =====================================================
+         NOTICE HEADER
+    ===================================================== -->
+
+      <section class="notice-header">
+        <h2>📢 Owner Notices</h2>
+
+        <p>
+          Stay updated with announcements, rules, maintenance information and
+          other important messages from your owner.
+        </p>
+      </section>
+
+      <!-- =====================================================
+         NOTICE TITLE
+    ===================================================== -->
+
+      <div class="notice-title-row">
+        <h2>Latest Notices</h2>
+
+        <span id="noticeCount" class="notice-count"> Loading... </span>
+      </div>
+
+      <!-- =====================================================
+         NOTICE LIST
+    ===================================================== -->
+
+      <div id="noticeContainer" class="notice-container">
+        <div class="loading">
+          <div class="loading-icon">⏳</div>
+
+          <h3>Loading notices...</h3>
+
+          <p>Please wait while we fetch notices from your PG owner.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+     APP JS
+========================================================= -->
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      /* =====================================================
+       GET TENANT
+    ===================================================== */
+
+      let tenant = JSON.parse(localStorage.getItem("tenant"));
+
+      if (!tenant || !tenant.id) {
+        alert("Tenant login information not found.");
+
+        window.location.href = "../login.html";
+      }
+
+      /* =====================================================
+       TENANT NAME
+    ===================================================== */
+
+      document.getElementById("tenantName").textContent =
+        tenant.name || tenant.email || "Tenant";
+
+      /* =====================================================
+       ELEMENTS
+    ===================================================== */
+
+      const noticeContainer = document.getElementById("noticeContainer");
+
+      const noticeCount = document.getElementById("noticeCount");
+
+      /* =====================================================
+       LOAD NOTICES
+    ===================================================== */
+
+      async function loadNotices() {
+        try {
+          noticeContainer.innerHTML = `
+
+                <div class="loading">
+
+                    <div class="loading-icon">
+                        ⏳
+                    </div>
+
+                    <h3>
+                        Loading notices...
+                    </h3>
+
+                    <p>
+                        Fetching notices from your PG owner.
+                    </p>
+
+                </div>
+
+            `;
+
+          noticeCount.textContent = "Loading...";
+
+          /* =================================================
+               TENANT NOTICE API
+            ================================================= */
+
+          const response = await fetch(
+            `${API_URL}/notices/tenant/${tenant.id}`,
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+
+            throw new Error(
+              "Server returned status " + response.status + ": " + errorText,
+            );
+          }
+
+          const notices = await response.json();
+
+          console.log("Tenant notices:", notices);
+
+          if (!Array.isArray(notices)) {
+            throw new Error("Backend did not return a notice list.");
+          }
+
+          displayNotices(notices);
+        } catch (error) {
+          console.error("Notice loading error:", error);
+
+          noticeCount.textContent = "Error";
+
+          noticeContainer.innerHTML = `
+
+                <div class="message">
+
+                    <div class="message-icon">
+                        ❌
+                    </div>
+
+                    <h3 class="error-message">
+                        Unable to load notices
+                    </h3>
+
+                    <p>
+                        Please make sure the backend
+                        is running correctly.
+                    </p>
+
+                    <p>
+                        <strong>Error:</strong>
+                        ${escapeHTML(error.message)}
+                    </p>
+
+                </div>
+
+            `;
+        }
+      }
+
+      /* =====================================================
+       DISPLAY NOTICES
+    ===================================================== */
+
+      function displayNotices(notices) {
+        if (!notices || notices.length === 0) {
+          noticeCount.textContent = "0 Notices";
+
+          noticeContainer.innerHTML = `
+
+                <div class="message">
+
+                    <div class="message-icon">
+                        📭
+                    </div>
+
+                    <h3>
+                        No notices yet
+                    </h3>
+
+                    <p>
+                        Your PG owner has not sent
+                        any notices yet.
+                    </p>
+
+                </div>
+
+            `;
+
+          return;
+        }
+
+        noticeCount.textContent =
+          notices.length + (notices.length === 1 ? " Notice" : " Notices");
+
+        /* =================================================
+           SORT NEWEST FIRST
+        ================================================= */
+
+        notices.sort(function (a, b) {
+          const dateA = new Date(a.noticeDate || 0);
+
+          const dateB = new Date(b.noticeDate || 0);
+
+          return dateB - dateA;
+        });
+
+        noticeContainer.innerHTML = "";
+
+        notices.forEach(function (notice) {
+          createNoticeCard(notice);
+        });
+      }
+
+      /* =====================================================
+       CREATE NOTICE CARD
+    ===================================================== */
+
+      function createNoticeCard(notice) {
+        const card = document.createElement("div");
+
+        card.className = "notice-card";
+
+        /* =================================================
+           TOP
+        ================================================= */
+
+        const top = document.createElement("div");
+
+        top.className = "notice-top";
+
+        const icon = document.createElement("div");
+
+        icon.className = "notice-icon";
+
+        icon.textContent = getNoticeIcon(notice.type);
+
+        const type = document.createElement("span");
+
+        type.className = "notice-type";
+
+        type.textContent = notice.type || "General";
+
+        top.appendChild(icon);
+
+        top.appendChild(type);
+
+        card.appendChild(top);
+
+        /* =================================================
+           TITLE
+        ================================================= */
+
+        const title = document.createElement("h3");
+
+        title.textContent = notice.title || "Notice";
+
+        card.appendChild(title);
+
+        /* =================================================
+           DESCRIPTION
+        ================================================= */
+
+        if (notice.description) {
+          const description = document.createElement("div");
+
+          description.className = "notice-description";
+
+          description.textContent = notice.description;
+
+          card.appendChild(description);
+        }
+
+        /* =================================================
+           DATE
+        ================================================= */
+
+        const date = document.createElement("div");
+
+        date.className = "notice-date";
+
+        date.innerHTML =
+          "📅 <strong>Date:</strong> " +
+          escapeHTML(formatDate(notice.noticeDate));
+
+        card.appendChild(date);
+
+        /* =================================================
+           FOOD SCHEDULE
+        ================================================= */
+
+        if (notice.foodSchedule && notice.foodSchedule.trim() !== "") {
+          const food = document.createElement("div");
+
+          food.className = "food-schedule";
+
+          food.innerHTML = `
+
+                <div class="food-title">
+                    🍽️ Food Schedule
+                </div>
+
+                <div>
+                    ${escapeHTML(notice.foodSchedule)}
+                </div>
+
+            `;
+
+          card.appendChild(food);
+        }
+
+        /* =================================================
+           PROPERTY
+        ================================================= */
+
+        if (notice.property) {
+          const propertyInfo = document.createElement("div");
+
+          propertyInfo.className = "property-info";
+
+          const propertyName = notice.property.propertyName || "Your PG";
+
+          propertyInfo.textContent = "🏠 " + propertyName;
+
+          card.appendChild(propertyInfo);
+        }
+
+        noticeContainer.appendChild(card);
+      }
+
+      /* =====================================================
+       NOTICE ICON
+    ===================================================== */
+
+      function getNoticeIcon(type) {
+        if (!type) {
+          return "📢";
+        }
+
+        const value = String(type).toLowerCase();
+
+        if (value.includes("food") || value.includes("meal")) {
+          return "🍽️";
+        }
+
+        if (value.includes("maintenance") || value.includes("repair")) {
+          return "🛠️";
+        }
+
+        if (value.includes("payment") || value.includes("rent")) {
+          return "💰";
+        }
+
+        if (value.includes("emergency")) {
+          return "🚨";
+        }
+
+        if (value.includes("holiday")) {
+          return "🎉";
+        }
+
+        if (value.includes("rule")) {
+          return "📋";
+        }
+
+        return "📢";
+      }
+
+      /* =====================================================
+       FORMAT DATE
+    ===================================================== */
+
+      function formatDate(dateValue) {
+        if (!dateValue) {
+          return "Date not available";
+        }
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) {
+          return dateValue;
+        }
+
+        return date.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      /* =====================================================
+       ESCAPE HTML
+    ===================================================== */
+
+      function escapeHTML(value) {
+        if (value === null || value === undefined) {
+          return "";
+        }
+
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      /* =====================================================
+       LOGOUT
+    ===================================================== */
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("tenant");
+
+          window.location.href = "../index.html";
+        });
+
+      /* =====================================================
+       LOAD NOTICES
+    ===================================================== */
+
+      loadNotices();
+    </script>
+  </body>
+</html>

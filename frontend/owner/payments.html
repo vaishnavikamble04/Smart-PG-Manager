@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Payments - Smart PG Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #f8fafc;
+        color: #1e293b;
+        font-family: Arial, sans-serif;
+      }
+
+      /* ================================
+         SIDEBAR
+      ================================= */
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 240px;
+        height: 100vh;
+        background: linear-gradient(180deg, #0f172a, #1e293b);
+        color: white;
+        padding: 25px 15px;
+        z-index: 100;
+      }
+
+      .sidebar h2 {
+        text-align: center;
+        margin: 0;
+        font-size: 25px;
+      }
+
+      .sidebar-subtitle {
+        text-align: center;
+        color: #94a3b8;
+        margin: 7px 0 30px;
+      }
+
+      .sidebar nav a {
+        display: block;
+        text-decoration: none;
+        color: #cbd5e1;
+        padding: 13px 15px;
+        border-radius: 9px;
+        margin-bottom: 6px;
+        transition: 0.2s;
+      }
+
+      .sidebar nav a:hover,
+      .sidebar nav a.active {
+        background: #2563eb;
+        color: white;
+      }
+
+      .logout-btn {
+        width: 100%;
+        margin-top: 25px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #ef4444;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .logout-btn:hover {
+        background: #dc2626;
+      }
+
+      /* ================================
+         MAIN
+      ================================= */
+
+      .main-content {
+        margin-left: 240px;
+        padding: 30px;
+        min-height: 100vh;
+      }
+
+      /* ================================
+         TOPBAR
+      ================================= */
+
+      .topbar {
+        background: white;
+        padding: 24px 28px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 25px;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .topbar h1 {
+        margin: 0 0 6px;
+        color: #172554;
+        font-size: 30px;
+      }
+
+      .topbar p {
+        margin: 0;
+        color: #64748b;
+      }
+
+      .owner-info {
+        font-weight: bold;
+        color: #2563eb;
+        background: #eff6ff;
+        padding: 12px 18px;
+        border-radius: 12px;
+      }
+
+      /* ================================
+         STATS
+      ================================= */
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+      }
+
+      .stat-icon {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+
+      .stat-card h3 {
+        margin: 0;
+        color: #64748b;
+        font-size: 14px;
+      }
+
+      .stat-number {
+        font-size: 28px;
+        font-weight: bold;
+        color: #172554;
+        margin-top: 6px;
+      }
+
+      /* ================================
+         SECTION
+      ================================= */
+
+      .section {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+        margin-bottom: 30px;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .section-header h2 {
+        margin: 0;
+        color: #172554;
+      }
+
+      .section-header p {
+        color: #64748b;
+        margin: 5px 0 0;
+      }
+
+      .refresh-btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .refresh-btn:hover {
+        background: #1d4ed8;
+      }
+
+      /* ================================
+         PAYMENT CARD
+      ================================= */
+
+      .payment-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .payment-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-left: 5px solid #16a34a;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+        transition: 0.2s;
+      }
+
+      .payment-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      }
+
+      .payment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 18px;
+      }
+
+      .payment-header h3 {
+        margin: 0 0 5px;
+        color: #172554;
+        font-size: 19px;
+      }
+
+      .property-name {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .status {
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+      }
+
+      .status-paid {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .status-partial {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .payment-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .payment-detail {
+        background: #f8fafc;
+        padding: 11px;
+        border-radius: 9px;
+      }
+
+      .payment-detail-label {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 5px;
+      }
+
+      .payment-detail-value {
+        color: #1e293b;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .amount {
+        color: #15803d;
+        font-size: 21px;
+      }
+
+      .delete-btn {
+        margin-top: 18px;
+        padding: 9px 15px;
+        border: none;
+        border-radius: 8px;
+        background: #fee2e2;
+        color: #b91c1c;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .delete-btn:hover {
+        background: #fecaca;
+      }
+
+      /* ================================
+         EMPTY
+      ================================= */
+
+      .empty-message {
+        text-align: center;
+        padding: 50px 20px;
+        color: #64748b;
+      }
+
+      .empty-message .icon {
+        font-size: 50px;
+        margin-bottom: 12px;
+      }
+
+      .empty-message h3 {
+        color: #334155;
+        margin: 5px 0 8px;
+      }
+
+      /* ================================
+         INFO
+      ================================= */
+
+      .auto-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 15px 18px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        line-height: 1.6;
+      }
+
+      /* ================================
+         RESPONSIVE
+      ================================= */
+
+      @media (max-width: 1000px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .payment-list {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 800px) {
+        .sidebar {
+          position: relative;
+          width: 100%;
+          height: auto;
+        }
+
+        .main-content {
+          margin-left: 0;
+          padding: 15px;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+      }
+
+      @media (max-width: 550px) {
+        .payment-details {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ==========================================
+         SIDEBAR
+    =========================================== -->
+
+    <aside class="sidebar">
+      <h2>Smart PG</h2>
+
+      <p class="sidebar-subtitle">Owner Panel</p>
+
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+
+        <a href="property.html">Properties</a>
+
+        <a href="rooms.html">Rooms & Beds</a>
+
+        <a href="tenants.html">Tenants</a>
+
+        <a href="payments.html" class="active">Payments</a>
+
+        <a href="expenses.html">Expenses</a>
+
+        <a href="complaints.html">Complaints & Maintenance</a>
+
+        <a href="visitors.html">Visitors</a>
+
+        <a href="notices.html">Notices & Food</a>
+
+        <a href="documents.html">Documents & Receipts</a>
+
+        <a href="reports.html">Reports</a>
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <!-- ==========================================
+         MAIN CONTENT
+    =========================================== -->
+
+    <main class="main-content">
+      <!-- TOPBAR -->
+
+      <header class="topbar">
+        <div>
+          <h1>💰 Rent & Payments</h1>
+
+          <p>View tenant rent payments from all your properties.</p>
+        </div>
+
+        <div class="owner-info">
+          👤
+          <span id="ownerName">Owner</span>
+        </div>
+      </header>
+
+      <!-- ==========================================
+           STATISTICS
+      =========================================== -->
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+
+          <h3>Total Payments</h3>
+
+          <div class="stat-number" id="totalPayments">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+
+          <h3>Paid Payments</h3>
+
+          <div class="stat-number" id="paidPayments">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">💵</div>
+
+          <h3>Total Amount Received</h3>
+
+          <div class="stat-number" id="totalAmount">₹0</div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           PAYMENT RECORDS
+      =========================================== -->
+
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>📋 Payment Records</h2>
+
+            <p>Payments made by tenants across all properties.</p>
+          </div>
+
+          <button class="refresh-btn" onclick="loadPayments()">
+            🔄 Refresh
+          </button>
+        </div>
+
+        <div id="paymentList" class="payment-list">
+          <div class="empty-message">
+            <div class="icon">⏳</div>
+
+            <h3>Loading payments...</h3>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         APP.JS
+    =========================================== -->
+
+    <script src="../js/app.js"></script>
+
+    <script>
+      /* =====================================================
+         OWNER LOGIN
+      ===================================================== */
+
+      const owner = getOwner();
+
+      if (!owner || !owner.id) {
+        alert("Owner login information not found. Please login again.");
+
+        window.location.href = "../login.html";
+      }
+
+      /* =====================================================
+         OWNER NAME
+      ===================================================== */
+
+      document.getElementById("ownerName").textContent =
+        owner.name || owner.email || "Owner";
+
+      /* =====================================================
+         LOAD PAYMENTS
+      ===================================================== */
+
+      async function loadPayments() {
+        const paymentList = document.getElementById("paymentList");
+
+        paymentList.innerHTML = `
+
+          <div class="empty-message">
+
+            <div class="icon">
+              ⏳
+            </div>
+
+            <h3>
+              Loading payments...
+            </h3>
+
+          </div>
+
+        `;
+
+        try {
+          /* -----------------------------------------------
+             LOAD OWNER PROPERTIES
+          ------------------------------------------------ */
+
+          const propertyResponse = await fetch(
+            `${API_URL}/properties/owner/${owner.id}`,
+          );
+
+          if (!propertyResponse.ok) {
+            throw new Error("Unable to load owner properties.");
+          }
+
+          const properties = await propertyResponse.json();
+
+          const propertyMap = {};
+
+          if (Array.isArray(properties)) {
+            properties.forEach(function (property) {
+              propertyMap[property.id] =
+                property.propertyName || property.name || "Property";
+            });
+          }
+
+          /* -----------------------------------------------
+             LOAD PAYMENTS
+          ------------------------------------------------ */
+
+          const paymentResponse = await fetch(`${API_URL}/payments`);
+
+          if (!paymentResponse.ok) {
+            throw new Error("Unable to load payments.");
+          }
+
+          let payments = await paymentResponse.json();
+
+          if (!Array.isArray(payments)) {
+            payments = [];
+          }
+
+          /* -----------------------------------------------
+             FILTER OWNER PAYMENTS
+             
+             A payment belongs to the owner when the
+             tenant's property belongs to this owner.
+          ------------------------------------------------ */
+
+          payments = payments.filter(function (payment) {
+            const tenant = payment.tenant;
+
+            if (!tenant) {
+              return false;
+            }
+
+            const property = tenant.property;
+
+            if (!property || !property.id) {
+              return false;
+            }
+
+            return propertyMap[property.id] !== undefined;
+          });
+
+          /* -----------------------------------------------
+             STATISTICS
+          ------------------------------------------------ */
+
+          const paidPayments = payments.filter(function (payment) {
+            return String(payment.status || "").toUpperCase() === "PAID";
+          });
+
+          const totalAmount = paidPayments.reduce(function (total, payment) {
+            return total + Number(payment.amount || 0);
+          }, 0);
+
+          document.getElementById("totalPayments").textContent =
+            payments.length;
+
+          document.getElementById("paidPayments").textContent =
+            paidPayments.length;
+
+          document.getElementById("totalAmount").textContent =
+            "₹" + totalAmount.toLocaleString("en-IN");
+
+          /* -----------------------------------------------
+             EMPTY
+          ------------------------------------------------ */
+
+          if (payments.length === 0) {
+            paymentList.innerHTML = `
+
+              <div
+                class="empty-message"
+                style="grid-column:1/-1;"
+              >
+
+                <div class="icon">
+                  💰
+                </div>
+
+                <h3>
+                  No Payment Records
+                </h3>
+
+                <p>
+                  Tenant payments will appear here
+                  automatically after they make a payment.
+                </p>
+
+              </div>
+
+            `;
+
+            return;
+          }
+
+          /* -----------------------------------------------
+             SORT NEWEST FIRST
+          ------------------------------------------------ */
+
+          payments.sort(function (a, b) {
+            const dateA = new Date(a.paymentDate || 0);
+
+            const dateB = new Date(b.paymentDate || 0);
+
+            return dateB - dateA;
+          });
+
+          /* -----------------------------------------------
+             DISPLAY
+          ------------------------------------------------ */
+
+          paymentList.innerHTML = "";
+
+          payments.forEach(function (payment) {
+            const card = document.createElement("div");
+
+            card.className = "payment-card";
+
+            /* TENANT */
+
+            const tenant = payment.tenant || {};
+
+            const tenantName =
+              tenant.name || tenant.fullName || "Unknown Tenant";
+
+            /* PROPERTY */
+
+            const property = tenant.property || {};
+
+            const propertyName =
+              propertyMap[property.id] ||
+              property.propertyName ||
+              property.name ||
+              "Unknown Property";
+
+            /* STATUS */
+
+            const status = String(payment.status || "PENDING").toUpperCase();
+
+            let statusClass = "status-pending";
+
+            if (status === "PAID") {
+              statusClass = "status-paid";
+            } else if (status === "PARTIAL") {
+              statusClass = "status-partial";
+            }
+
+            /* RENT PERIOD */
+
+            const rentStart = payment.rentStartDate || "-";
+
+            const rentEnd = payment.rentEndDate || "-";
+
+            card.innerHTML = `
+
+              <div class="payment-header">
+
+                <div>
+
+                  <h3>
+                    👤
+                    ${escapeHTML(tenantName)}
+                  </h3>
+
+                  <div class="property-name">
+
+                    🏠
+                    ${escapeHTML(propertyName)}
+
+                  </div>
+
+                </div>
+
+
+                <span
+                  class="status ${statusClass}"
+                >
+
+                  ${escapeHTML(status)}
+
+                </span>
+
+              </div>
+
+
+              <div class="payment-details">
+
+                <div class="payment-detail">
+
+                  <span class="payment-detail-label">
+                    Amount
+                  </span>
+
+                  <span
+                    class="payment-detail-value amount"
+                  >
+
+                    ₹${Number(payment.amount || 0).toLocaleString("en-IN")}
+
+                  </span>
+
+                </div>
+
+
+                <div class="payment-detail">
+
+                  <span class="payment-detail-label">
+                    Payment Date
+                  </span>
+
+                  <span class="payment-detail-value">
+
+                    ${escapeHTML(payment.paymentDate || "-")}
+
+                  </span>
+
+                </div>
+
+
+                <div class="payment-detail">
+
+                  <span class="payment-detail-label">
+                    Rent Start
+                  </span>
+
+                  <span class="payment-detail-value">
+
+                    ${escapeHTML(rentStart)}
+
+                  </span>
+
+                </div>
+
+
+                <div class="payment-detail">
+
+                  <span class="payment-detail-label">
+                    Rent End
+                  </span>
+
+                  <span class="payment-detail-value">
+
+                    ${escapeHTML(rentEnd)}
+
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <button
+                class="delete-btn"
+                onclick="deletePayment(${payment.id})"
+              >
+
+                🗑️ Delete Payment
+
+              </button>
+
+            `;
+
+            paymentList.appendChild(card);
+          });
+        } catch (error) {
+          console.error("Payment loading error:", error);
+
+          document.getElementById("totalPayments").textContent = "0";
+
+          document.getElementById("paidPayments").textContent = "0";
+
+          document.getElementById("totalAmount").textContent = "₹0";
+
+          paymentList.innerHTML = `
+
+            <div
+              class="empty-message"
+              style="grid-column:1/-1;"
+            >
+
+              <div class="icon">
+                ❌
+              </div>
+
+              <h3>
+                Unable to Load Payments
+              </h3>
+
+              <p>
+                ${escapeHTML(error.message)}
+              </p>
+
+            </div>
+
+          `;
+        }
+      }
+
+      /* =====================================================
+         DELETE PAYMENT
+      ===================================================== */
+
+      async function deletePayment(id) {
+        const confirmed = confirm(
+          "Are you sure you want to delete this payment?",
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/payments/${id}`, {
+            method: "DELETE",
+          });
+
+          const text = await response.text();
+
+          if (!response.ok) {
+            throw new Error(text || "Failed to delete payment.");
+          }
+
+          alert("Payment deleted successfully.");
+
+          loadPayments();
+        } catch (error) {
+          console.error("Delete payment error:", error);
+
+          alert("Unable to delete payment.\n\n" + error.message);
+        }
+      }
+
+      /* =====================================================
+         ESCAPE HTML
+      ===================================================== */
+
+      function escapeHTML(value) {
+        if (value === null || value === undefined) {
+          return "";
+        }
+
+        return String(value)
+          .replace(/&/g, "&amp;")
+
+          .replace(/</g, "&lt;")
+
+          .replace(/>/g, "&gt;")
+
+          .replace(/"/g, "&quot;")
+
+          .replace(/'/g, "&#039;");
+      }
+
+      /* =====================================================
+         LOGOUT
+      ===================================================== */
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("owner");
+
+          window.location.href = "../login.html";
+        });
+
+      /* =====================================================
+         INITIAL LOAD
+      ===================================================== */
+
+      loadPayments();
+    </script>
+  </body>
+</html>
